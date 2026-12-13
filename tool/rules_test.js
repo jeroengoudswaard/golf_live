@@ -231,16 +231,15 @@ async function verwacht(omschrijving, belofte, ok) {
   await verwacht('Strokes Gained/Gym: eigen users/{uid}', commit(K, [zet(`users/${K}/gym_sessions/a`, { x: 1 })]), true);
   await verwacht('Strokes Gained/Gym: users van een ander', commit(K, [zet(`users/${J}/gym_sessions/a`, { x: 1 })]), false);
 
-  console.log('— OUD (tot alles is overgezet): oude app blijft werken');
+  console.log('— Oude paden (vóór de groepen) zijn dicht');
   await commit('owner', [
-    zet(`golfToegang/${K}`, { lidId: 'k', beheerder: false }),
-    zet(`golfToegang/${M}`, { lidId: 'm', beheerder: true }),
+    zet(`golfToegang/${K}`, { lidId: 'k', beheerder: true, hoofdbeheerder: true }),
     zet('golfLeden/k', { naam: 'Kees', handicapIndex: 27.5 }),
   ]);
-  await verwacht('oud lid leest oude leden', lees(K, 'golfLeden/k'), true);
-  await verwacht('niet-lid leest oude leden', lees(X, 'golfLeden/k'), false);
-  await verwacht('oude beheerder bewaart baan (zonder groep)', commit(M, [zet('golfBanen/c', { naam: 'C' })]), true);
-  await verwacht('oud gewoon lid bewaart baan', commit(K, [zet('golfBanen/c', { naam: 'C' })]), false);
+  await verwacht('oud lid leest oude leden', lees(K, 'golfLeden/k'), false);
+  await verwacht('oud lid leest oude toegang', lees(K, `golfToegang/${K}`), false);
+  await verwacht('oude "beheerder" bewaart baan zonder groep', commit(K, [zet('golfBanen/c', { naam: 'C' })]), false);
+  await verwacht('oud lid maakt oude ronde', commit(K, [zet('golfRondes/rx', { datum: 1, maker: K, status: 'open', spelers: {} })]), false);
 
   console.log(fouten === 0 ? '\nAlle regels kloppen.' : `\n${fouten} fout(en).`);
   process.exit(fouten === 0 ? 0 : 1);

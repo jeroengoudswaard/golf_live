@@ -59,6 +59,10 @@ Per groep onder `golfGroepen/{groepId}` (`naam`, `maker`, `vanGroep`):
 - `…/toegang/{email}`: `email`, `lidId`, `beheerder`, `hoofdbeheerder`. Bepaalt
   wie lid is. De app vindt je groepen met een collection group query op
   `toegang` met `email` = jouw adres.
+  Die query heeft een single-field index met **collection group**-scope nodig
+  op `toegang.email` (staat aan in Firestore; de emulator controleert indexen
+  niet, dus ontbreekt hij, dan werkt het alleen lokaal en geeft de app live
+  "toegang kon niet worden gecontroleerd").
 - `…/leden/{lidId}`: naam, handicapIndex, geslacht, standaardTee.
 - `…/instellingen/groep`: `allowance` (95 of 100), alleen de beheerder wijzigt.
 - `…/rondes/{rondeId}` en `…/rondes/{rondeId}/scores/{lidId}`: zie hieronder.
@@ -343,11 +347,9 @@ Meer > "Verschillende tees", per telefoon, standaard uit.
   `build/firestore.rules`; met `--publiceer` wordt het geheel gepubliceerd.
 - `node tool/rules_test.js`: regeltests tegen de emulator.
 - `node tool/groepen_overzetten.js --naam "…" [--schrijf] [--emulator]`:
-  zet de gegevens van vóór de groepen (golfToegang, golfLeden,
-  golfInstellingen, golfRondes op het hoogste niveau) over naar één groep en
-  stempelt de banen. Zonder `--schrijf` alleen tellen. De oude documenten
-  blijven staan; het oude rules-blok (gemarkeerd OUD) ook, tot iedereen de
-  nieuwe app heeft. Daarna beide opruimen.
+  zette op 13-12-2026 de gegevens van vóór de groepen (top-level golfToegang,
+  golfLeden, golfInstellingen, golfRondes) over naar "Saturday Morning
+  Internationals". Die oude collecties en hun rules zijn daarna verwijderd.
 - `node tool/genereer_banen.js ../strokes_gained`: maakt `lib/data/banen_nl.dart`.
   Banen die daar ontbreken: `node tool/importeer_golfevent.js <golfevent_nl_banen.json> <naam>`
   (export van golfevent.app, staat in Google Drive onder Golf/StrokesGained) zet

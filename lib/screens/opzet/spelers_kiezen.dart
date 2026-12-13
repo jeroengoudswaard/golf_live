@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+
+import '../../app_scope.dart';
+import '../../models/models.dart';
+import '../../services/flights.dart';
+import '../../services/ronde_bouwer.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/common/buttons.dart';
+import '../../widgets/golf_widgets.dart';
+import 'flights_scherm.dart';
+
+/// Stap 1: spelers kiezen uit de ledenlijst (jij staat al aan).
+/// Met [opzet] uit een bestaande ronde: "Ronde aanpassen".
+class SpelersKiezenScherm extends StatefulWidget {
+  const SpelersKiezenScherm({super.key, this.opzet});
+  final RondeOpzet? opzet;
+  @override
+  State<SpelersKiezenScherm> createState() => _SpelersKiezenSchermState();
+}
+
+class _SpelersKiezenSchermState extends State<SpelersKiezenScherm> {
+  late final RondeOpzet _opzet = widget.opzet ?? RondeOpzet();
+  String _zoek = '';
+  bool _init = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_init) return;
+    _init = true;
+    if (_opzet.bestaand != null) return;
+    final id = context.sessie.lidId;
+    if (id != null && context.sessie.lidVan(id) != null) _opzet.spelers.add(id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    final d = context.donker;
+    final sessie = context.sessie;
+    return Scaffold(
+      appBar: GolfAppBar(
+          title: Text(_opzet.bestaand == null ? s.spelers : s.rondeAanpassen)),
+      body: ListenableBuilder(
+        listenable: sessie,
+        builder: (context, _) {
+          final leden = sessie.leden
+              .where((l) => l.naam.toLowerCase().contains(_zoek.toLowerCase()))
+              .toList();
+          return Begrensd(
+            child: Column(children: [
+              if (sessie.leden.length > 8)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: TextField(
+                    decoration: InputDecoration(
+                        labelText: s.zoeken, prefixIcon: const Icon(Icons.search)),
+                    onChanged: (v) => setState(() => _zoek = v),
+                  ),
+                ),
+              Expanded(
+                child: sessie.leden.isEmpty
+                    ? Center(
+                        child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Text(s.geenLeden,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: AppKleuren.tekstZacht(d))),
+                      ))
+                    : ListView.builder(
+                        itemCount: leden.length,
+                        itemBuilder: (context, i) {
+                          final l = leden[i];
+                          final aan = _opzet.spelers.contains(l.id);
+                          return CheckboxListTile(
+                            value: aan,
+                            title: Text(l.naam,
+                                style: TextStyle(
+                                    color: AppKleuren.tekst(d),
+                                    fontWeight: FontWeight.w600)),
+                            subtitle: Text(
+                                'HI ${l.handicapIndex < 0 ? '+${(-l.handicapIndex).toStringAsFixed(1)}' : l.handicapIndex.toStringAsFixed(1)}',
+                                style: TextStyle(color: AppKleuren.tekstMos(d))),
+                            onChanged: (v) => setState(() {
+                              if (v == true) {
+                                _opzet.spelers.add(l.id);
+                              } else {
+                                _opzet.spelers.remove(l.id);
+                              }
+                            }),
+                          );
+                        },
+                      ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: PrimaryButton(
+                  donker: d,
+                  breed: true,
+                  tekst: '${s.volgende} · ${s.nGekozen(_opzet.spelers.length)}',
+                  onPressed: _opzet.spelers.isEmpty
+                      ? null
+                      : () {
+                          // Aanpassen: indeling houden, alleen bijwerken.
+                          _opzet.flights = _opzet.bestaand == null
+                              ? husselFlights(_opzet.spelers)
+                              : pasFlightsAan(_opzet.flights, _opzet.spelers);
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => FlightsScherm(opzet: _opzet)));
+                        },
+                ),
+              ),
+            ]),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// "Ronde aanpassen" (maker of beheerder, open ronde): dezelfde drie stappen,
+/// gevuld met de ronde zoals hij nu is.
+void openAanpassen(BuildContext context, Ronde r) {
+  Navigator.push(
+      context,
+      MaterialPageRoute(
+          builder: (_) => SpelersKiezenScherm(opzet: RondeOpzet.uitRonde(r))));
+}

@@ -1,0 +1,111 @@
+    // ── Golf Live ─────────────────────────────────────────────────────────
+    // ALLEEN dit blok hoort bij Golf Live. Het project heeft één set rules:
+    // haal de live rules op, plak dit blok binnen
+    // `match /databases/{database}/documents { … }` en publiceer het geheel
+    // (tool/rules_samenvoegen.js doet dat). Nooit dit bestand los deployen.
+
+    function golfIngelogd() {
+      return request.auth != null && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+    function golfEmail() { return request.auth.token.email.lower(); }
+    function golfToegangPad() {
+      return /databases/$(database)/documents/golfToegang/$(golfEmail());
+    }
+    function golfLid() { return golfIngelogd() && exists(golfToegangPad()); }
+    function golfHoofd() {
+      return golfLid() && get(golfToegangPad()).data.get('hoofdbeheerder', false) == true;
+    }
+    function golfBeheerder() {
+      return golfLid() && (get(golfToegangPad()).data.get('beheerder', false) == true
+        || get(golfToegangPad()).data.get('hoofdbeheerder', false) == true);
+    }
+    function golfRonde(id) {
+      return get(/databases/$(database)/documents/golfRondes/$(id)).data;
+    }
+
+    // Wie lid is. Alleen de hoofdbeheerder maakt iemand beheerder of haalt
+    // dat weg; niemand wijzigt zijn eigen toegang; hoofdbeheerder alleen via
+    // de console.
+    match /golfToegang/{email} {
+      allow read: if golfLid() || (golfIngelogd() && email == golfEmail());
+      allow create: if golfBeheerder() && email != golfEmail()
+        && request.resource.data.keys().hasOnly(['lidId', 'beheerder', 'hoofdbeheerder'])
+        && request.resource.data.lidId is string
+        && request.resource.data.get('hoofdbeheerder', false) == false
+        && (request.resource.data.get('beheerder', false) == false || golfHoofd());
+      allow update: if golfBeheerder() && email != golfEmail()
+        && request.resource.data.keys().hasOnly(['lidId', 'beheerder', 'hoofdbeheerder'])
+        && request.resource.data.get('hoofdbeheerder', false)
+             == resource.data.get('hoofdbeheerder', false)
+        && (request.resource.data.get('beheerder', false)
+              == resource.data.get('beheerder', false) || golfHoofd());
+      allow delete: if golfBeheerder() && email != golfEmail()
+        && resource.data.get('hoofdbeheerder', false) == false
+        && (resource.data.get('beheerder', false) == false || golfHoofd());
+    }
+
+    // Toegang vragen: alleen voor je eigen e-mailadres.
+    match /golfAanvragen/{email} {
+      allow read, delete: if golfBeheerder() || (golfIngelogd() && email == golfEmail());
+      allow create, update: if golfIngelogd() && email == golfEmail()
+        && request.resource.data.keys().hasOnly(['naam', 'tijd']);
+    }
+
+    // Leden: beheerder; elk lid mag alleen zijn eigen handicap index wijzigen.
+    match /golfLeden/{lidId} {
+      allow read: if golfLid();
+      allow create, delete: if golfBeheerder();
+      allow update: if golfBeheerder()
+        || (golfLid() && get(golfToegangPad()).data.lidId == lidId
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['handicapIndex'])
+            && request.resource.data.handicapIndex is number
+            && request.resource.data.handicapIndex >= -10
+            && request.resource.data.handicapIndex <= 54);
+    }
+
+    match /golfBanen/{baanId} {
+      allow read: if golfLid();
+      allow write: if golfBeheerder();
+    }
+
+    match /golfInstellingen/{doc} {
+      allow read: if golfLid();
+      allow write: if golfBeheerder();
+    }
+
+    // Rondes: elk lid maakt er een; wijzigen/afsluiten/verwijderen: maker of
+    // beheerder.
+    match /golfRondes/{rondeId} {
+      allow read: if golfLid();
+      allow create: if golfLid()
+        && request.resource.data.maker == golfEmail()
+        && request.resource.data.status == 'open';
+      allow update: if golfLid()
+        && (resource.data.maker == golfEmail() || golfBeheerder())
+        && request.resource.data.maker == resource.data.maker;
+      allow delete: if golfLid()
+        && (resource.data.maker == golfEmail() || golfBeheerder());
+
+      // Scores: je e-mail staat in flightEmails (alleen holes en gestopt),
+      // of je bent maker of beheerder; en de ronde is open.
+      match /scores/{lidId} {
+        allow read: if golfLid();
+        // Aanmaken: bij de start (maker) of bij "Ronde aanpassen" (maker of
+        // beheerder, nieuwe speler).
+        allow create: if golfLid()
+          && (getAfter(/databases/$(database)/documents/golfRondes/$(rondeId)).data.maker
+               == golfEmail() || golfBeheerder())
+          && getAfter(/databases/$(database)/documents/golfRondes/$(rondeId)).data.status
+               == 'open';
+        allow update: if golfLid() && golfRonde(rondeId).status == 'open'
+          && ((golfEmail() in resource.data.flightEmails
+               && request.resource.data.diff(resource.data).affectedKeys()
+                    .hasOnly(['holes', 'gestopt']))
+              || golfRonde(rondeId).maker == golfEmail()
+              || golfBeheerder());
+        allow delete: if golfLid()
+          && (golfRonde(rondeId).maker == golfEmail() || golfBeheerder());
+      }
+    }
+    // ── einde Golf Live ───────────────────────────────────────────────────

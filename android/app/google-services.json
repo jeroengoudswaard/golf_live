@@ -1,0 +1,145 @@
+{
+  "project_info": {
+    "project_number": "1005673927948",
+    "project_id": "strokes-gained-91d78",
+    "storage_bucket": "strokes-gained-91d78.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1005673927948:android:c80c962a89c48480892529",
+        "android_client_info": {
+          "package_name": "nl.goudswaard.golf_live"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1005673927948-vtedj0kkclgkj0vg30botjtnfje21jq2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "nl.goudswaard.golf_live",
+            "certificate_hash": "4a92b591ee3116aa37efb614c42f919415d6005d"
+          }
+        },
+        {
+          "client_id": "1005673927948-j757a2js01ruameonek6mpmairran0jr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNlWufMblOv7uBdD78mFar_y1QMGqcYmQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1005673927948-j757a2js01ruameonek6mpmairran0jr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1005673927948:android:693bac69f091a5ba892529",
+        "android_client_info": {
+          "package_name": "nl.goudswaard.gym_tracker_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1005673927948-3qmpcg2gmb4cdo9qh8ce9r2k9e1u8b4n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "nl.goudswaard.gym_tracker_app",
+            "certificate_hash": "f2b89545f3794cbf2acd80456961d2dfcf33e5d5"
+          }
+        },
+        {
+          "client_id": "1005673927948-qapju6ap5n3atd8qnj7qggmeb356kuuo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "nl.goudswaard.gym_tracker_app",
+            "certificate_hash": "4a92b591ee3116aa37efb614c42f919415d6005d"
+          }
+        },
+        {
+          "client_id": "1005673927948-j757a2js01ruameonek6mpmairran0jr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNlWufMblOv7uBdD78mFar_y1QMGqcYmQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1005673927948-j757a2js01ruameonek6mpmairran0jr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1005673927948:android:1f3c2b64935d4292892529",
+        "android_client_info": {
+          "package_name": "nl.goudswaard.strokesgained"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1005673927948-hhl2qqub30tagg90ftj5t2i299q77qgh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "nl.goudswaard.strokesgained",
+            "certificate_hash": "171e36dd637f00c7795882e319ca6ccb5a3e0de8"
+          }
+        },
+        {
+          "client_id": "1005673927948-ihogp5fghoe1e3p0c0pr5h3ka7frtmjt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "nl.goudswaard.strokesgained",
+            "certificate_hash": "4a92b591ee3116aa37efb614c42f919415d6005d"
+          }
+        },
+        {
+          "client_id": "1005673927948-toq7teltc2banevdac1kqlklp7ab20l0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "nl.goudswaard.strokesgained",
+            "certificate_hash": "d569e980f186e5a67755a973b39de7b0779044fb"
+          }
+        },
+        {
+          "client_id": "1005673927948-j757a2js01ruameonek6mpmairran0jr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNlWufMblOv7uBdD78mFar_y1QMGqcYmQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1005673927948-j757a2js01ruameonek6mpmairran0jr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

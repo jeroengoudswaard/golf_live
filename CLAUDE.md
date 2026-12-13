@@ -1,0 +1,302 @@
+# Golf Live — CLAUDE.md
+
+Simpele live-scoring app voor onze golfgroep (vervanger van GameBook).
+Werknaam "Golf Live", repo `golf_live`.
+
+## Basis
+- Flutter/Dart. Web (PWA) eerst, zodat ook iPhones meedoen; daarna Android.
+- Ontwerp: gelijk aan `gym_tracker_app` (neem `theme/app_theme.dart`, `AppMaten`
+  en `widgets/common/` over). Licht en donker (standaard volgens telefoon,
+  kiesbaar), Roboto.
+- Talen: NL en EN (`l10n/app_strings.dart`, zoals Gym Tracker). Standaard de
+  taal van de telefoon: Nederlands → NL, al het andere → EN. Kiesbaar in Meer
+  (Telefoon / Nederlands / English). Geen losse teksten in widgets.
+- App-ikoon: `assets/app_icon.png` (1024×1024, familie van Strokes Gained:
+  scorekaart met tee op donkergroen). Icons maken zoals Strokes Gained
+  (`flutter_launcher_icons`, `web/icons` incl. maskable en apple-180).
+- Accent blauw: donker `#4DA3FF` → `#38BDF8`, licht `#1B66C9` (effen, witte tekst).
+  Blauw is de hoofdkleur. Geen losse hexwaarden buiten het thema.
+- Kopband: hoofdschermen (Start, Invoer, Leaderboard, Meer) hebben bovenaan
+  een blauwe band met verloop (`KopBand`), witte tekst en afgeronde onderkant,
+  zonder watermerk; subschermen dezelfde kleur in de balk (`GolfAppBar`).
+  Inlogscherm: hetzelfde verloop, knoppen op een kaart onderaan. Onderbalk:
+  verhoogde kaart, actieve tab als blauw pilletje.
+- Kleuraccenten met functie: medailles (goud/zilver/brons) voor plaats 1–3,
+  prijzen in een groen label, datumtegel bij eerdere rondes.
+- Lettergroottes, één rol per grootte: 22 titel, 20 cijfers (toetsen,
+  scorevak, +/−), 16 hoofdtekst (namen), 14 bijtekst, 12 alleen tabbalk en
+  badges (32 alleen het inlogscherm). Geen andere groottes.
+- State: `ChangeNotifier` + singletons, `ListenableBuilder`. Modellen met
+  handgeschreven toJson/fromJson. Geen Riverpod, freezed of build_runner.
+
+## Firebase
+- Bestaand project `strokes-gained-91d78` (ook van Strokes Gained en Gym Tracker):
+  Firestore + Auth met Google. Neem `auth_service.dart` als voorbeeld.
+- Alle collecties krijgen de prefix `golf`.
+- LET OP: een project heeft één set security rules. Haal eerst de huidige rules
+  uit de Firebase-console, voeg de golf-regels toe en publiceer het geheel.
+  Nooit een los rules-bestand uit deze repo deployen.
+- Firestore offline persistence aan (ook web): invoer werkt zonder bereik en
+  synct later.
+
+## Datamodel
+- `golfToegang/{email}`: `lidId`, `beheerder`, `hoofdbeheerder`. Bepaalt wie lid is.
+- `golfAanvragen/{email}`: naam, datum. Wie inlogt zonder toegang, vraagt die
+  hier aan; de beheerder koppelt hem in Leden aan een (nieuw) lid.
+- `golfLeden/{lidId}`: naam, handicapIndex, geslacht, standaardTee.
+- `golfBanen/{baanId}`: naam, `holes[18]{nr, par, si, parDames?, siDames?}`,
+  `tees[]{kleur, heren, cr, sr, par, voor9{cr,sr,par}?, achter9{cr,sr,par}?}`.
+- `golfInstellingen/groep`: `allowance` (95 of 100), alleen de beheerder wijzigt.
+- `golfRondes/{rondeId}`: datum, `maker` (e-mail), baan-snapshot, holes (`voor9|achter9|18`),
+  vorm (`stableford|strokeplay`), allowance, `maxScore` (`whs|geen`), `inleg` (in centen), status (`open|klaar`), `wieBetaalt` (standaard true),
+  `uitslag{winnaars, gesloten}` (bij afsluiten; de startpagina leest geen scores),
+  `spelers{lidId: naam, hi, tee, cr, sr, par, ph, flight}`, flights.
+- `golfRondes/{rondeId}/scores/{lidId}`: flight, `flightEmails[]`,
+  `gestopt{naHole, inPot}?`, `holes{"1": 5}` (in
+  pure strokeplay ontbreekt een niet-uitgespeelde hole). Schrijf per hole met een veld-update, niet het hele document.
+
+HI, CR/SR, par en SI worden bij het aanmaken gekopieerd: een latere wijziging
+in de bibliotheek verandert oude rondes niet.
+
+CR/SR/par: te importeren uit `strokes_gained/lib/services/nederland_banen.dart`.
+Par en SI **per hole** staan daar niet in. Par wordt als voorstel ingevuld uit
+de afstand tee → (knik) → green in de banen-CSV's (`courses/` op
+jeroengoudswaard.github.io), met dezelfde grenzen als `HoleBouwer.derivePar`
+in Strokes Gained: ≤ 200 m par 3, ≤ 430 m par 4, anders par 5. De beheerder
+controleert het voorstel met de scorekaart; de som moet gelijk zijn aan de par
+van de tee (anders waarschuwing). SI altijd handmatig, nooit schatten.
+
+## Rechten (in de rules afdwingen, niet alleen in de UI)
+- Inloggen met Google; het e-mailadres koppelt aan het lid. De app onthoudt dit.
+- Lezen: alle leden.
+- Scores en `gestopt` schrijven: jouw e-mail staat in `flightEmails`, of je
+  bent maker of beheerder; en de ronde is `open`.
+- Ronde aanmaken: elk lid. Wijzigen/afsluiten: maker of beheerder.
+- "Ronde aanpassen" (open ronde, maker of beheerder; via ⋮ op het leaderboard
+  of Meer > Deze ronde): dezelfde drie opzetschermen, gevuld met de ronde.
+  Spelers erbij/eraf, flights (slepen naar een andere flight of een nieuwe),
+  baan, holes, vorm, maximum, tees en inleg. Bestaande spelers houden de HI en
+  allowance van de start; scores blijven staan. Wie eruit gaat en al scores
+  heeft: eerst bevestigen. Een beheerder mag daarvoor scoredocumenten aanmaken.
+- Leden- en banenbibliotheek: alleen beheerder. Uitzondering: elk lid wijzigt
+  zijn eigen `handicapIndex` (Meer > "Mijn handicap", niets anders). Telt vanaf
+  de volgende ronde; lopende en oude rondes hebben de HI al gekopieerd.
+- Jeroen is hoofdbeheerder (`hoofdbeheerder: true`). Alleen de hoofdbeheerder
+  maakt anderen (tijdelijk) beheerder of haalt dat weg; niemand wijzigt zijn
+  eigen toegangsdocument, dus niemand geeft zichzelf rechten. Een beheerder kan
+  geen beheerder of hoofdbeheerder verwijderen. Eerste instelling via de
+  Firebase-console: `golfToegang/{e-mail}` = `{lidId, beheerder: true,
+  hoofdbeheerder: true}` plus `golfLeden/{lidId}`.
+- De app opent de lopende ronde: meespeler → invoer van eigen flight;
+  anders → leaderboard, alleen lezen.
+
+## Rekenregels (pure Dart in `services/scoring.dart`, met tests)
+- Course handicap 18: `HI × SR/113 + (CR − par)`.
+- 9 holes: `HI/2` (op 1 decimaal) `× SR9/113 + (CR9 − par9)`. Geen 9-holes
+  rating: helft van de 18-holes CR en par, zelfde SR (benadering, toon dat).
+- Playing handicap: `round(course handicap niet afgerond × allowance)`,
+  standaard 95%; de beheerder kan 100% kiezen (Meer). Wordt in de ronde
+  gekopieerd.
+- Slagen per hole: `PH ~/ n` plus 1 voor de `PH % n` holes met de laagste SI van
+  de gespeelde holes. Plus-handicap: slagen terug vanaf de hoogste SI.
+- Stableford per hole: `max(0, 2 + par + slagen − score)`.
+- Leaderboard, lager is beter, alleen gespeelde holes:
+  - Stableford: `2 × gespeeld − punten` (+2 = twee slechter dan 2 per hole).
+  - Strokeplay: `bruto − (par + slagen)`.
+  - 0 = `E`.
+
+## Maximumscore en invoer
+Keuze bij het opzetten van strokeplay: **WHS-maximum** (standaard) of **geen
+maximum**. Stableford gebruikt altijd het WHS-maximum (daarboven toch 0 punten).
+
+WHS-maximum (netto dubbel bogey) per speler per hole:
+`par + 2 + slagen op die hole`, met slagen uit de playing handicap.
+Voorbeeld: PH 18, par 4 → 4 + 2 + 1 = 7.
+- Toetsen `1` t/m maximum, plus `–`. De maximumtoets heeft een rode rand.
+- `1` (hole-in-one) kan altijd.
+- `–` (opgepakt) wordt bij invoer opgeslagen als het maximum en staat als dat
+  getal op de kaart (hier 7). Er is in deze modus geen `NR`.
+- De toetsen volgen de geselecteerde speler.
+
+Geen maximum (pure strokeplay):
+- Toetsen `1` t/m `9` en een potlood (op de plek van `–`) om 10 of hoger zelf
+  in te vullen. Geen rode rand.
+- Ontbreekt er bij afsluiten een hole, dan krijgt de speler `NR` (geen prijs).
+
+## Gelijke stand (ook bij strokeplay op stablefordpunten)
+1. Meeste punten op de laatste 3 holes (bij 18: hole 16–18).
+2. Laatste 6. 3. Laatste 9. 4. Laatste hole.
+5. Laagste playing handicap.
+6. Ook dan gelijk: plaats delen en de prijzen van die plaatsen samen verdelen.
+
+Bij 9 holes tellen de laatste holes van die 9. Tijdens de ronde is de stand
+voorlopig; definitief als alle scores binnen zijn en de ronde is afgesloten.
+
+## Speler stopt onderweg
+- Scorekaart → "Speler stopt" (eigen flight, maker en beheerder; niet voor
+  toeschouwers). Ook voor iemand die niet begint.
+- Verplichte keuze, niets voorgeselecteerd:
+  - **Doet mee om de prijzen**: betaalt inleg en kan winnen. Niet gespeelde
+    holes tellen 0 punten (stableford) of het WHS-maximum (strokeplay), dus
+    +2 per hole. Ook de gelijke-standregel rekent zo.
+  - **Doet niet mee**: betaalt niets; pot en verdeling worden herberekend op
+    het aantal deelnemers. Blijft wel op het leaderboard, zonder prijs, onder
+    de deelnemers.
+- Pure strokeplay (geen maximum): een gestopte speler krijgt `NR` en kan niet
+  winnen; de keuze bepaalt alleen of hij inleg betaalt.
+- Invoer: de regel toont "Gestopt", de selectie slaat hem over.
+- Leaderboard: "gestopt na hole n".
+- Terug te draaien ("Speelt toch door") en de keuze te wijzigen tot de ronde is
+  afgesloten.
+
+## Spelen om geld
+- Bij het opzetten: inleg per speler, standaard € 5, aanpasbaar; 0 = niet om
+  geld. Pot = inleg × aantal deelnemers (gestopte
+  spelers die niet meedoen tellen niet). De app rekent alleen, geen betalingen.
+- Verdeling bij € 5 (`prijzen.dart`, met test dat elke rij gelijk is aan de pot).
+  Andere inleg: bedragen × inleg / 5, in centen.
+
+| Spelers | 1e | 2e | 3e |
+|---|---|---|---|
+| 3 | 10 | 5 | – |
+| 4 | 10 | 10 | – |
+| 5 | 15 | 10 | – |
+| 6 | 15 | 10 | 5 |
+| 7 | 20 | 10 | 5 |
+| 8 | 25 | 10 | 5 |
+| 9 | 25 | 15 | 5 |
+| 10 | 30 | 15 | 5 |
+| 11 | 35 | 15 | 5 |
+| 12 | 35 | 20 | 5 |
+| 13 | 40 | 20 | 5 |
+| 14 | 40 | 25 | 5 |
+| 15 | 45 | 25 | 5 |
+| 16 | 50 | 25 | 5 |
+| 17 | 50 | 30 | 5 |
+| 18 | 55 | 30 | 5 |
+| 19 | 55 | 35 | 5 |
+| 20 | 60 | 35 | 5 |
+
+- 21–40 spelers: de tabel doorgetrokken: 1e = 60% van de pot, 3e = 5%
+  (minimaal € 5), 2e = de rest, steeds in veelvouden van € 5.
+- Minder dan 3 of meer dan 40 spelers: geen automatische verdeling (melding).
+- Kunnen minder spelers winnen dan er prijzen zijn (NR, stoppers), dan gaat de
+  rest van de pot naar rato terug naar de deelnemers.
+- Eén klassement voor de hele groep, niet per flight.
+
+## Wie betaalt wie
+- Niemand int vooraf: na afloop wordt onderling verrekend.
+  Saldo per speler = prijs − inleg (alleen deelnemers), in centen; som = 0.
+- Zo min mogelijk betalingen (`services/verrekenen.dart`, pure Dart): verdeel de
+  spelers met saldo ≠ 0 in zoveel mogelijk groepjes die op nul uitkomen
+  (dynamisch programmeren over de aantallen per saldo, zodat ook 30–40
+  spelers direct gaan); elk groepje van k
+  spelers kost k − 1 betalingen. Tests: som klopt, ieders saldo wordt 0, aantal
+  is minimaal, ook bij gedeelde prijzen en stoppers.
+- Sheet "Wie betaalt wie": gegroepeerd per ontvanger, onderaan wat jij zelf
+  moet betalen of krijgt.
+- Verschijnt als popup na "Ronde afsluiten" (bij andere leden de eerste keer dat
+  ze de afgesloten ronde openen). Later opnieuw via de €-knop op het
+  eindoverzicht (leaderboard) van die ronde, ook bij eerdere rondes.
+- Aan/uit per ronde (veld `wieBetaalt`, standaard aan): schakelaar in Meer
+  onder "Deze ronde". Alleen de maker van de ronde of een beheerder zet hem om;
+  alle spelers zien het resultaat. Uit: geen popup en geen €-knop.
+- Alleen bij een afgesloten ronde met inleg > 0 en een prijsverdeling.
+- De app doet geen betalingen en maakt geen Tikkies.
+
+## Schermen
+Ontwerpregel: niets tonen zonder functie op dat moment, elk gegeven één keer,
+één hoofdactie per scherm, geen uitlegzinnen waar het beeld genoeg is.
+
+1. Start: "Nu bezig" (baan, vorm, spelers, hole van jouw flight) met de hoofdknop
+   "Score invoeren" (toeschouwer: "Bekijk leaderboard"; geen lopende ronde:
+   kaart weg en "Nieuwe ronde" is de hoofdknop), eerdere rondes met winnaar,
+   "Nieuwe ronde" en een tandwiel naar Meer.
+2. Spelers kiezen uit de ledenlijst.
+3. Flights: begint random, slepen om te wisselen, één knop "Husselen".
+   Max 4, verdeling zo gelijk mogelijk. Geen starttijden.
+4. Ronde: baan, holes, vorm (bij strokeplay ook maximum: WHS of geen), tee,
+   de regel "Tees en playing handicaps", inleg (− / +) met pot en prijzen.
+   Sheet "Tees": alle spelers met tee en PH. Zie Tees.
+5. Invoer: holebalk, spelers van de flight met stipjes voor de handicapslagen op
+   deze hole en achter de naam hun +/− tot nu toe (zoals het leaderboard, pas
+   na de eerste hole), eigen cijferpad (zie Maximumscore en invoer).
+   Cijferpad in drie gecentreerde rijen rond de par van de hole (voor die
+   speler): 1 t/m eagle · birdie, par, bogey, dubbel · de rest plus `–` (of
+   potlood). De par-toets is lichtblauw met een zwart cijfer. Tik op de naam (›) =
+   scorekaart, tik op het scorevak = die speler selecteren. Na een score springt
+   de selectie naar de volgende speler; als iedereen is ingevuld, na 1 s naar de
+   volgende hole. Geen uitlegtekst en geen "max 7": de rode rand is genoeg.
+6. Scorekaart (bottom sheet). Openen: tik op de naam (invoer) of op de
+   spelerregel (leaderboard), ook voor toeschouwers. Sluiten: ✕, omlaag vegen of
+   ernaast tikken. Inhoud: hole, par met stipjes voor de handicapslagen, SI,
+   score, punten (bij stableford). Totalen verschijnen pas als ze iets zeggen:
+   alleen "Uit" tot en met hole 9, daarna ook "In" en "Totaal".
+   Scoretekens volgens bruto score t.o.v. par (niet netto): birdie 1 cirkel,
+   eagle of beter 2 cirkels, par niets, bogey 1 vierkant, dubbel bogey of
+   slechter 2 vierkanten. Hole-in-one volgt de par. Neutrale tekstkleur.
+7. Leaderboard: plaats, naam, daaronder punten (of bruto), +/−, prijs.
+   Tijdens de ronde "voorlopig" en per speler "na n holes". Geen flightnummer.
+   Uitleg onderaan als een gelijke stand beslist is.
+8. Afsluiten: zijn van alle spelers die niet gestopt zijn alle scores binnen,
+   dan krijgt het leaderboard voor de maker en beheerder de hoofdknop
+   "Ronde afsluiten" met "Daarna kan niemand meer scores wijzigen." Daarna
+   "Eindstand".
+9. Meer: taal, thema, "Deze ronde" (Wie betaalt wie, vanuit een ronde),
+   "Verschillende tees", "Mijn handicap", account; voor de beheerder: playing
+   handicap (95/100%), leden (met aanvragen) en banen. Beheerder aan/uit bij een
+   lid alleen voor de hoofdbeheerder.
+10. Holes invullen (beheerder): 1–9 / 10–18, per hole par (3/4/5) en SI.
+    Par en SI gelden voor heren én dames. Alleen als de schakelaar "Dames
+    anders" aan staat, verschijnt Heren/Dames en krijgen de dames een eigen
+    set. Er is geen SI per teekleur. SI kies je uit de nog vrije nummers 1–18; daarna springt de selectie
+    naar de volgende hole. Opslaan kan pas als elk nummer precies één keer is
+    gebruikt. Een lege dameshole = gelijk aan heren. Een ronde kan niet starten op een
+    baan zonder complete par/SI.
+
+Voorbeelden: canvas "Golf Live Scoring schermvoorbeelden"
+https://claude.ai/artifact/3gKvRMCHHadaSku86MS3sS
+(hole-par en SI daarin zijn verzonnen voorbeelddata; in de voorbeelden is
+100% allowance gekozen).
+
+## Tees
+Meer > "Verschillende tees", per telefoon, standaard uit.
+- Uit: één tee (kleur + heren/dames) voor iedereen; standaard de meest gekozen
+  standaardtee van de spelers (heren, tenzij alleen dames).
+- Aan: per speler heren/dames en tee (standaard die van het lid).
+- Uit, maar een speler van het andere geslacht dan de tee: melding met
+  "Zo laten" / "Aanzetten".
+- De gekozen rating bepaalt par en SI (dames-tee → dames-par/SI als die er is).
+
+## Grote groep (30+)
+- Elke speler een eigen scoredocument met veld-updates per hole: geen
+  schrijfconflicten, ook offline.
+- Shotgun-start: de huidige hole van een flight wordt cyclisch bepaald.
+- Status in de invoer: Live / Offline / "Versturen…" (pas na 1,5 s wachten).
+- Maker of beheerder die niet meespeelt kiest in de invoer een flight.
+- Lang drukken op een scorevak wist de score.
+
+## Ontwikkelen en testen
+- `--dart-define=DEMO=true`: demo met data in het geheugen, zonder Firebase.
+- `--dart-define=EMULATOR=true`: Firestore/Auth-emulator (localhost, op
+  Android 10.0.2.2) met test-login.
+- `node tool/rules_samenvoegen.js`: haalt de live rules op, zet het golf-blok
+  uit `firestore_golf.rules` erin (tussen de markers) en schrijft
+  `build/firestore.rules`; met `--publiceer` wordt het geheel gepubliceerd.
+- `node tool/rules_test.js`: regeltests tegen de emulator.
+- `node tool/genereer_banen.js ../strokes_gained`: maakt `lib/data/banen_nl.dart`.
+- Android: package `nl.goudswaard.golf_live`, `google-services.json` aanwezig.
+
+## Bouwvolgorde
+1. Project, thema, scoring.dart + tests.
+2. Login, toegang, rules.
+3. Leden en banen (met import CR/SR).
+4. Ronde opzetten.
+5. Invoer en scorekaart.
+6. Live leaderboard.
+7. PWA publiceren op jeroengoudswaard.github.io (zoals Gym Tracker).
+
+Klaar per stap: `flutter analyze` en `flutter test` schoon.
+
+## Niet in versie 1
+Matchplay/teams, GPS, gasten zonder account, handicap bijwerken, historie-statistiek.

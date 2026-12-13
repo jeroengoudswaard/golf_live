@@ -34,6 +34,20 @@ async function token() {
   return t.access_token;
 }
 
+// Gedeelde regel van Strokes Gained en Gym Tracker (alleen Google-inlog):
+// sinds Golf Live e-mail/wachtwoord toelaat, eist users/{uid} een bevestigd
+// adres, zodat een los aangemaakt wachtwoord-account daar niets kan opslaan.
+const USERS_OUD = 'allow read, write: if request.auth != null && request.auth.uid == uid;';
+const USERS_NIEUW = 'allow read, write: if request.auth != null && request.auth.uid == uid\n'
+  + '        && request.auth.token.email_verified == true;';
+function usersBevestigd(rules) {
+  if (rules.includes(USERS_OUD)) {
+    console.log('users/{uid}: eis bevestigd e-mailadres toegevoegd');
+    return rules.replace(USERS_OUD, USERS_NIEUW);
+  }
+  return rules;
+}
+
 function voegSamen(live, golf) {
   const begin = live.indexOf('// ── Golf Live');
   const eind = live.indexOf('// ── einde Golf Live');
@@ -66,7 +80,7 @@ function voegSamen(live, golf) {
   const ruleset = await (await fetch(`${API}/${release.rulesetName}`, { headers: h })).json();
   const live = ruleset.source.files[0].content;
   const golf = fs.readFileSync(path.join(__dirname, '..', 'firestore_golf.rules'), 'utf8');
-  const samen = voegSamen(live, golf);
+  const samen = usersBevestigd(voegSamen(live, golf));
   const uit = path.join(__dirname, '..', 'build', 'firestore.rules');
   fs.mkdirSync(path.dirname(uit), { recursive: true });
   fs.writeFileSync(path.join(path.dirname(uit), 'firestore.live.rules'), live);

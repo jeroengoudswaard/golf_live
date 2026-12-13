@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter/foundation.dart';
 
 import '../models/models.dart';
@@ -18,13 +19,16 @@ class Sessie extends ChangeNotifier {
 
   Toegang? toegang;
   bool toegangGeladen = false;
+
+  /// De server zegt: dit adres heeft geen toegang (geen document, of de rules
+  /// weigeren het lezen). De app meldt dat en logt uit.
+  bool geenToegang = false;
   List<Lid> leden = const [];
   List<Baan> banen = const [];
   Instellingen instellingen = const Instellingen();
   List<Ronde> rondes = const [];
   bool rondesGeladen = false;
   List<Toegang> toegangLijst = const [];
-  List<Aanvraag> aanvragen = const [];
 
   /// Laatste fout van een listener (bv. geen verbinding bij de eerste start).
   Object? fout;
@@ -32,16 +36,24 @@ class Sessie extends ChangeNotifier {
   final _subs = <StreamSubscription<dynamic>>[];
   StreamSubscription<Toegang?>? _toegangSub;
   bool _lidListeners = false;
-  bool _beheerListeners = false;
 
   void start() {
     _toegangSub = repo.toegang(email).listen((t) {
       toegang = t;
       toegangGeladen = true;
+      geenToegang = t == null;
       if (t != null) _startLid();
-      if (t?.beheerder == true) _startBeheer();
       notifyListeners();
-    }, onError: _fout);
+    }, onError: (Object e) {
+      if (e is FirebaseException && e.code == 'permission-denied') {
+        toegang = null;
+        geenToegang = true;
+        toegangGeladen = true;
+        notifyListeners();
+      } else {
+        _fout(e);
+      }
+    });
   }
 
   void _fout(Object e) {
@@ -77,15 +89,6 @@ class Sessie extends ChangeNotifier {
         notifyListeners();
       }, onError: _fout),
     ]);
-  }
-
-  void _startBeheer() {
-    if (_beheerListeners) return;
-    _beheerListeners = true;
-    _subs.add(repo.aanvragen().listen((v) {
-      aanvragen = v;
-      notifyListeners();
-    }, onError: (Object e) => debugPrint('Aanvragen: $e')));
   }
 
   bool get isLid => toegang != null;

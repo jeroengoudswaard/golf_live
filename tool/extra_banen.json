@@ -1,0 +1,416 @@
+[
+ {
+  "id": "crayestein_golf_18h_h",
+  "naam": "Crayestein Golf 18h",
+  "isHeren": true,
+  "bron": "NGF baanhandicaptabel Golfclub De Merwelanden, 20-09-2021",
+  "tees": [
+   {
+    "kleur": "wit",
+    "cr": 72.1,
+    "sr": 129,
+    "par": 71
+   },
+   {
+    "kleur": "geel",
+    "cr": 71.0,
+    "sr": 128,
+    "par": 71
+   },
+   {
+    "kleur": "blauw",
+    "cr": 69.0,
+    "sr": 121,
+    "par": 71
+   },
+   {
+    "kleur": "rood",
+    "cr": 67.4,
+    "sr": 117,
+    "par": 71
+   },
+   {
+    "kleur": "oranje",
+    "cr": 66.0,
+    "sr": 116,
+    "par": 71
+   }
+  ]
+ },
+ {
+  "id": "crayestein_golf_18h_d",
+  "naam": "Crayestein Golf 18h",
+  "isHeren": false,
+  "bron": "NGF baanhandicaptabel Golfclub De Merwelanden, 20-09-2021",
+  "tees": [
+   {
+    "kleur": "geel",
+    "cr": 77.5,
+    "sr": 147,
+    "par": 71
+   },
+   {
+    "kleur": "blauw",
+    "cr": 74.7,
+    "sr": 134,
+    "par": 71
+   },
+   {
+    "kleur": "rood",
+    "cr": 72.7,
+    "sr": 132,
+    "par": 71
+   },
+   {
+    "kleur": "oranje",
+    "cr": 71.3,
+    "sr": 125,
+    "par": 71
+   }
+  ]
+ },
+ {
+  "id": "crayestein_golf_1e_9h_h",
+  "naam": "Crayestein Golf 1e 9h",
+  "isHeren": true,
+  "bron": "NGF baanhandicaptabel Golfclub De Merwelanden, 20-09-2021",
+  "tees": [
+   {
+    "kleur": "wit",
+    "cr": 36.3,
+    "sr": 137,
+    "par": 36
+   },
+   {
+    "kleur": "geel",
+    "cr": 35.7,
+    "sr": 132,
+    "par": 36
+   },
+   {
+    "kleur": "blauw",
+    "cr": 35.1,
+    "sr": 122,
+    "par": 36
+   },
+   {
+    "kleur": "rood",
+    "cr": 34.4,
+    "sr": 120,
+    "par": 36
+   },
+   {
+    "kleur": "oranje",
+    "cr": 33.6,
+    "sr": 120,
+    "par": 36
+   }
+  ]
+ },
+ {
+  "id": "crayestein_golf_1e_9h_d",
+  "naam": "Crayestein Golf 1e 9h",
+  "isHeren": false,
+  "bron": "NGF baanhandicaptabel Golfclub De Merwelanden, 20-09-2021",
+  "tees": [
+   {
+    "kleur": "geel",
+    "cr": 39.0,
+    "sr": 149,
+    "par": 36
+   },
+   {
+    "kleur": "blauw",
+    "cr": 37.9,
+    "sr": 133,
+    "par": 36
+   },
+   {
+    "kleur": "rood",
+    "cr": 37.1,
+    "sr": 134,
+    "par": 36
+   },
+   {
+    "kleur": "oranje",
+    "cr": 36.5,
+    "sr": 128,
+    "par": 36
+   }
+  ]
+ },
+ {
+  "id": "crayestein_golf_2e_9h_h",
+  "naam": "Crayestein Golf 2e 9h",
+  "isHeren": true,
+  "bron": "NGF baanhandicaptabel Golfclub De Merwelanden, 20-09-2021",
+  "tees": [
+   {
+    "kleur": "wit",
+    "cr": 35.9,
+    "sr": 120,
+    "par": 35
+   },
+   {
+    "kleur": "geel",
+    "cr": 35.3,
+    "sr": 123,
+    "par": 35
+   },
+   {
+    "kleur": "blauw",
+    "cr": 34.0,
+    "sr": 118,
+    "par": 35
+   },
+   {
+    "kleur": "rood",
+    "cr": 33.1,
+    "sr": 114,
+    "par": 35
+   },
+   {
+    "kleur": "oranje",
+    "cr": 32.5,
+    "sr": 112,
+    "par": 35
+   }
+  ]
+ },
+ {
+  "id": "crayestein_golf_2e_9h_d",
+  "naam": "Crayestein Golf 2e 9h",
+  "isHeren": false,
+  "bron": "NGF baanhandicaptabel Golfclub De Merwelanden, 20-09-2021",
+  "tees": [
+   {
+    "kleur": "geel",
+    "cr": 38.6,
+    "sr": 144,
+    "par": 35
+   },
+   {
+    "kleur": "blauw",
+    "cr": 36.9,
+    "sr": 134,
+    "par": 35
+   },
+   {
+    "kleur": "rood",
+    "cr": 35.7,
+    "sr": 130,
+    "par": 35
+   },
+   {
+    "kleur": "oranje",
+    "cr": 34.8,
+    "sr": 123,
+    "par": 35
+   }
+  ]
+ },
+ {
+  "id": "zeegersloot_griend_heuvel_18h_h",
+  "naam": "Zeegersloot Griend-Heuvel 18h",
+  "isHeren": true,
+  "tees": [
+   {
+    "kleur": "wit",
+    "cr": 71.5,
+    "sr": 132,
+    "par": 71
+   },
+   {
+    "kleur": "geel",
+    "cr": 70.1,
+    "sr": 129,
+    "par": 71
+   },
+   {
+    "kleur": "blauw",
+    "cr": 67.8,
+    "sr": 118,
+    "par": 71
+   },
+   {
+    "kleur": "rood",
+    "cr": 66.4,
+    "sr": 114,
+    "par": 71
+   },
+   {
+    "kleur": "oranje",
+    "cr": 63.8,
+    "sr": 108,
+    "par": 71
+   }
+  ]
+ },
+ {
+  "id": "zeegersloot_griend_heuvel_18h_d",
+  "naam": "Zeegersloot Griend-Heuvel 18h",
+  "isHeren": false,
+  "tees": [
+   {
+    "kleur": "geel",
+    "cr": 76.4,
+    "sr": 136,
+    "par": 71
+   },
+   {
+    "kleur": "blauw",
+    "cr": 72.7,
+    "sr": 128,
+    "par": 71
+   },
+   {
+    "kleur": "rood",
+    "cr": 71.1,
+    "sr": 127,
+    "par": 71
+   },
+   {
+    "kleur": "oranje",
+    "cr": 67.9,
+    "sr": 123,
+    "par": 71
+   }
+  ]
+ },
+ {
+  "id": "zeegersloot_griend_heuvel_1e_9h_h",
+  "naam": "Zeegersloot Griend-Heuvel 1e 9h",
+  "isHeren": true,
+  "tees": [
+   {
+    "kleur": "wit",
+    "cr": 36.8,
+    "sr": 137,
+    "par": 36
+   },
+   {
+    "kleur": "geel",
+    "cr": 36,
+    "sr": 132,
+    "par": 36
+   },
+   {
+    "kleur": "blauw",
+    "cr": 35.1,
+    "sr": 121,
+    "par": 36
+   },
+   {
+    "kleur": "rood",
+    "cr": 34.3,
+    "sr": 117,
+    "par": 36
+   },
+   {
+    "kleur": "oranje",
+    "cr": 32.5,
+    "sr": 116,
+    "par": 36
+   }
+  ]
+ },
+ {
+  "id": "zeegersloot_griend_heuvel_1e_9h_d",
+  "naam": "Zeegersloot Griend-Heuvel 1e 9h",
+  "isHeren": false,
+  "tees": [
+   {
+    "kleur": "geel",
+    "cr": 39.2,
+    "sr": 145,
+    "par": 36
+   },
+   {
+    "kleur": "blauw",
+    "cr": 37.5,
+    "sr": 137,
+    "par": 36
+   },
+   {
+    "kleur": "rood",
+    "cr": 36.6,
+    "sr": 134,
+    "par": 36
+   },
+   {
+    "kleur": "oranje",
+    "cr": 34.9,
+    "sr": 131,
+    "par": 36
+   }
+  ]
+ },
+ {
+  "id": "zeegersloot_griend_heuvel_2e_9h_h",
+  "naam": "Zeegersloot Griend-Heuvel 2e 9h",
+  "isHeren": true,
+  "tees": [
+   {
+    "kleur": "wit",
+    "cr": 34.8,
+    "sr": 128,
+    "par": 35
+   },
+   {
+    "kleur": "geel",
+    "cr": 34.2,
+    "sr": 126,
+    "par": 35
+   },
+   {
+    "kleur": "blauw",
+    "cr": 32.7,
+    "sr": 116,
+    "par": 35
+   },
+   {
+    "kleur": "rood",
+    "cr": 32.1,
+    "sr": 110,
+    "par": 35
+   },
+   {
+    "kleur": "oranje",
+    "cr": 31.3,
+    "sr": 101,
+    "par": 35
+   }
+  ]
+ },
+ {
+  "id": "zeegersloot_griend_heuvel_2e_9h_d",
+  "naam": "Zeegersloot Griend-Heuvel 2e 9h",
+  "isHeren": false,
+  "tees": [
+   {
+    "kleur": "geel",
+    "cr": 37.2,
+    "sr": 128,
+    "par": 35
+   },
+   {
+    "kleur": "blauw",
+    "cr": 35.3,
+    "sr": 121,
+    "par": 35
+   },
+   {
+    "kleur": "rood",
+    "cr": 34.6,
+    "sr": 120,
+    "par": 35
+   },
+   {
+    "kleur": "oranje",
+    "cr": 33.1,
+    "sr": 116,
+    "par": 35
+   }
+  ]
+ }
+]

@@ -36,17 +36,6 @@ class Toegang {
       hoofdbeheerder: j['hoofdbeheerder'] == true);
 }
 
-/// golfAanvragen/{email}: iemand die is ingelogd maar nog geen lid is.
-class Aanvraag {
-  final String email;
-  final String naam;
-  final int tijd;
-  const Aanvraag({required this.email, required this.naam, required this.tijd});
-  Map<String, dynamic> toJson() => {'naam': naam, 'tijd': tijd};
-  factory Aanvraag.fromJson(String email, Map<String, dynamic> j) =>
-      Aanvraag(email: email, naam: '${j['naam'] ?? ''}', tijd: _int(j['tijd']));
-}
-
 /// golfLeden/{lidId}.
 class Lid {
   final String id;
@@ -355,6 +344,10 @@ class Uitslag {
       gesloten: _int(j['gesloten']));
 }
 
+/// Beslisregels bij gelijke stand. Standaard in deze volgorde; de organisator
+/// kan per ronde de volgorde wijzigen en regels uitzetten.
+enum Beslissing { laatste3, laatste6, laatste9, laatsteHole, handicap }
+
 /// golfRondes/{rondeId}.
 class Ronde {
   final String id;
@@ -375,6 +368,9 @@ class Ronde {
   /// "Wie betaalt wie" voor deze ronde; de maker of een beheerder zet het om.
   final bool wieBetaalt;
 
+  /// Gelijke stand: de actieve beslisregels, in volgorde. Leeg = plaats delen.
+  final List<Beslissing> beslissers;
+
   const Ronde({
     required this.id,
     required this.datum,
@@ -391,6 +387,7 @@ class Ronde {
     required this.spelers,
     this.uitslag,
     this.wieBetaalt = true,
+    this.beslissers = Beslissing.values,
   });
 
   bool get open => status == 'open';
@@ -412,7 +409,12 @@ class Ronde {
       spelers.values.where((s) => s.flight == flight).toList()
         ..sort((a, b) => a.naam.toLowerCase().compareTo(b.naam.toLowerCase()));
 
-  Ronde copyWith({String? status, Uitslag? uitslag, bool? wieBetaalt}) => Ronde(
+  Ronde copyWith(
+          {String? status,
+          Uitslag? uitslag,
+          bool? wieBetaalt,
+          List<Beslissing>? beslissers}) =>
+      Ronde(
         id: id,
         datum: datum,
         maker: maker,
@@ -428,6 +430,7 @@ class Ronde {
         spelers: spelers,
         uitslag: uitslag ?? this.uitslag,
         wieBetaalt: wieBetaalt ?? this.wieBetaalt,
+        beslissers: beslissers ?? this.beslissers,
       );
 
   Map<String, dynamic> toJson() => {
@@ -447,6 +450,7 @@ class Ronde {
         'spelers': {for (final e in spelers.entries) e.key: e.value.toJson()},
         if (uitslag != null) 'uitslag': uitslag!.toJson(),
         'wieBetaalt': wieBetaalt,
+        'beslissers': [for (final b in beslissers) b.name],
       };
 
   factory Ronde.fromJson(String id, Map<String, dynamic> j) {
@@ -472,6 +476,13 @@ class Ronde {
       },
       uitslag: j['uitslag'] is Map ? Uitslag.fromJson(_map(j['uitslag'])) : null,
       wieBetaalt: j['wieBetaalt'] != false,
+      beslissers: j['beslissers'] is List
+          ? [
+              for (final n in _lijst(j['beslissers']))
+                for (final b in Beslissing.values)
+                  if (b.name == n) b
+            ]
+          : Beslissing.values,
     );
   }
 }

@@ -29,8 +29,6 @@ GeheugenRepo demoRepo() {
     repo.toegangen[email] = Toegang(
         email: email, lidId: id, beheerder: i == 0, hoofdbeheerder: i == 0);
   }
-  repo.aanvraagLijst['nieuw@demo.golf'] =
-      const Aanvraag(email: 'nieuw@demo.golf', naam: 'Nieuw Lid', tijd: 0);
 
   final lijst = jsonDecode(kBanenNlJson) as List;
   final bron = Map<String, dynamic>.from(

@@ -8,7 +8,7 @@ import '../../widgets/common/dialogs.dart';
 import '../../widgets/golf_widgets.dart';
 import '../meer_scherm.dart';
 
-/// Leden (beheerder): aanvragen bovenaan, dan alle leden.
+/// Leden (beheerder). Toegang geven: het e-mailadres bij het lid invullen.
 class LedenScherm extends StatelessWidget {
   const LedenScherm({super.key});
 
@@ -31,45 +31,7 @@ class LedenScherm extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
-              if (sessie.aanvragen.isNotEmpty) ...[
-                Label(s.aanvragen),
-                for (final a in sessie.aanvragen) ...[
-                  CardContainer(
-                    donker: d,
-                    padding: const EdgeInsets.all(12),
-                    randKleur: AppKleuren.accent(d),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(a.naam,
-                            style: TextStyle(
-                                color: AppKleuren.tekst(d),
-                                fontWeight: FontWeight.w700,
-                                fontSize: AppMaten.fsGroot)),
-                        Text(a.email, style: TextStyle(color: AppKleuren.tekstZacht(d))),
-                        const SizedBox(height: 8),
-                        Wrap(spacing: 8, runSpacing: 8, children: [
-                          FilledButton(
-                            onPressed: () => openLidEditor(context, null, aanvraag: a),
-                            child: Text(s.nieuwLid),
-                          ),
-                          OutlinedButton(
-                            onPressed: () => _koppel(context, a),
-                            child: Text(s.koppelAanLid),
-                          ),
-                          TextButton(
-                            onPressed: () => sessie.repo.verwijderAanvraag(a.email),
-                            child: Text(s.weigeren),
-                          ),
-                        ]),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                Label(s.leden),
-              ] else
-                const SizedBox(height: 8),
+              const SizedBox(height: 8),
               for (final l in sessie.leden) ...[
                 CardContainer(
                   donker: d,
@@ -118,43 +80,23 @@ class LedenScherm extends StatelessWidget {
     );
   }
 
-  Future<void> _koppel(BuildContext context, Aanvraag a) async {
-    final sessie = context.sessie;
-    final lid = await showDialog<Lid>(
-      context: context,
-      builder: (ctx) => SimpleDialog(
-        title: Text(ctx.s.koppelAanLid),
-        children: [
-          for (final l in sessie.leden)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(ctx, l),
-              child: Text(l.naam),
-            ),
-        ],
-      ),
-    );
-    if (lid == null) return;
-    sessie.repo.bewaarToegang(Toegang(email: a.email, lidId: lid.id));
-    sessie.repo.verwijderAanvraag(a.email);
-  }
 }
 
-void openLidEditor(BuildContext context, Lid? lid, {Aanvraag? aanvraag}) {
-  Navigator.push(context,
-      MaterialPageRoute(builder: (_) => LidEditor(lid: lid, aanvraag: aanvraag)));
+void openLidEditor(BuildContext context, Lid? lid) {
+  Navigator.push(
+      context, MaterialPageRoute(builder: (_) => LidEditor(lid: lid)));
 }
 
 class LidEditor extends StatefulWidget {
-  const LidEditor({super.key, this.lid, this.aanvraag});
+  const LidEditor({super.key, this.lid});
   final Lid? lid;
-  final Aanvraag? aanvraag;
   @override
   State<LidEditor> createState() => _LidEditorState();
 }
 
 class _LidEditorState extends State<LidEditor> {
   final _form = GlobalKey<FormState>();
-  late final _naam = TextEditingController(text: widget.lid?.naam ?? widget.aanvraag?.naam ?? '');
+  late final _naam = TextEditingController(text: widget.lid?.naam ?? '');
   late final _hi = TextEditingController(
       text: widget.lid == null ? '' : hiTekst(widget.lid!.handicapIndex));
   late String _tee = widget.lid?.standaardTee ?? 'geel';
@@ -170,7 +112,7 @@ class _LidEditorState extends State<LidEditor> {
     _init = true;
     final sessie = context.sessie;
     final bestaand = widget.lid == null ? <String>[] : sessie.emailsVan(widget.lid!.id);
-    for (final e in [...bestaand, ?widget.aanvraag?.email]) {
+    for (final e in bestaand) {
       _emails.add(TextEditingController(text: e));
     }
     if (_emails.isEmpty) _emails.add(TextEditingController());
@@ -218,7 +160,6 @@ class _LidEditorState extends State<LidEditor> {
         hoofdbeheerder: t?.hoofdbeheerder ?? false,
       ));
     }
-    if (widget.aanvraag != null) repo.verwijderAanvraag(widget.aanvraag!.email);
     Navigator.pop(context);
   }
 

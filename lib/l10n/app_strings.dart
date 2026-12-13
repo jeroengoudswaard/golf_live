@@ -1,4 +1,5 @@
 import '../models/models.dart';
+import '../services/auth_fouten.dart';
 import '../services/stand.dart';
 
 enum AppTaal { nederlands, engels }
@@ -76,13 +77,38 @@ class AppStrings {
   String get inloggenMetGoogle => _t('Inloggen met Google', 'Sign in with Google');
   String get inloggenMislukt => _t('Inloggen lukte niet.', 'Sign-in failed.');
   String get testInloggen => _t('Test: inloggen als', 'Test: sign in as');
-  String get geenToegangTitel => _t('Nog geen toegang', 'No access yet');
-  String geenToegangTekst(String email) => _t(
-      'Je bent ingelogd als $email. De beheerder moet je eerst toevoegen.',
-      'You are signed in as $email. The admin needs to add you first.');
-  String get toegangVragen => _t('Toegang vragen', 'Request access');
-  String get toegangGevraagd => _t('Gevraagd. De beheerder ziet je aanvraag.',
-      'Requested. The admin will see your request.');
+  String geenToegang(String email) => _t(
+      '$email heeft geen toegang. Vraag de beheerder om je toe te voegen.',
+      '$email has no access. Ask the admin to add you.');
+  String get toegangOnbekend => _t('Je toegang kon niet worden gecontroleerd. Controleer je verbinding.',
+      'Your access could not be checked. Check your connection.');
+  String get of => _t('of', 'or');
+  String get email => _t('E-mail', 'Email');
+  String get wachtwoord => _t('Wachtwoord', 'Password');
+  String get inloggen => _t('Inloggen', 'Sign in');
+  String get eersteKeer =>
+      _t('Eerste keer of wachtwoord kwijt?', 'First time or forgot password?');
+  String get wachtwoordMailTitel => _t('Wachtwoord instellen', 'Set a password');
+  String get stuurMail => _t('Stuur mail', 'Send email');
+  String wachtwoordMailVerstuurd(String email) => _t(
+      'We hebben een mail gestuurd naar $email. Kies via de link een wachtwoord en log daarna hier in.',
+      'We sent an email to $email. Choose a password via the link, then sign in here.');
+  String bevestigMailVerstuurd(String email) => _t(
+      'Bevestig eerst je e-mailadres via de link die we naar $email hebben gestuurd.',
+      'First confirm your email address via the link we sent to $email.');
+  String get geenGeldigAdres => _t('Vul een geldig e-mailadres in', 'Enter a valid email address');
+  String authFout(AuthFout f) => switch (f) {
+        AuthFout.onjuist =>
+          _t('E-mail of wachtwoord klopt niet.', 'Email or password is incorrect.'),
+        AuthFout.ongeldigAdres => geenGeldigAdres,
+        AuthFout.teVaak => _t('Te veel pogingen. Probeer het over een paar minuten opnieuw.',
+            'Too many attempts. Try again in a few minutes.'),
+        AuthFout.geenVerbinding =>
+          _t('Geen verbinding. Probeer het opnieuw.', 'No connection. Try again.'),
+        AuthFout.gebruikGoogle => _t('Dit is een Google-adres: gebruik "Inloggen met Google".',
+            'This is a Google address: use "Sign in with Google".'),
+        AuthFout.overig => inloggenMislukt,
+      };
   String get afmelden => _t('Afmelden', 'Sign out');
   String get anderAccount => _t('Ander account', 'Other account');
   String get lidOntbreekt => _t(
@@ -131,6 +157,38 @@ class AppStrings {
   String get maximum => _t('Maximum', 'Maximum');
   String get whsMaximum => _t('WHS-maximum', 'WHS maximum');
   String get geenMaximum => _t('Geen maximum', 'No maximum');
+  String get gelijkeStandRegels => _t('Gelijke stand', 'Tie-break');
+  String beslisser(Beslissing b) => switch (b) {
+        Beslissing.laatste3 => _t('Laatste 3 holes', 'Last 3 holes'),
+        Beslissing.laatste6 => _t('Laatste 6 holes', 'Last 6 holes'),
+        Beslissing.laatste9 => _t('Laatste 9 holes', 'Last 9 holes'),
+        Beslissing.laatsteHole => _t('Laatste hole', 'Last hole'),
+        Beslissing.handicap =>
+          _t('Laagste playing handicap', 'Lowest playing handicap'),
+      };
+
+  /// Korte samenvatting, bv. "Laatste 3 › 6 › 9 › 1 › PH".
+  String beslisSamenvatting(List<Beslissing> lijst) {
+    if (lijst.isEmpty) return _t('Plaats delen', 'Share the place');
+    var gezien = false;
+    final delen = <String>[];
+    for (final b in lijst) {
+      if (b == Beslissing.handicap) {
+        delen.add(ph);
+        continue;
+      }
+      final n = switch (b) {
+        Beslissing.laatste3 => 3,
+        Beslissing.laatste6 => 6,
+        Beslissing.laatste9 => 9,
+        _ => 1,
+      };
+      delen.add(gezien ? '$n' : _t('laatste $n', 'last $n'));
+      gezien = true;
+    }
+    final t = delen.join(' › ');
+    return t[0].toUpperCase() + t.substring(1);
+  }
   String get teesEnPh => _t('Tees en playing handicaps', 'Tees and playing handicaps');
   String get inleg => _t('Inleg', 'Entry fee');
   String get nietOmGeld => _t('Niet om geld', 'Not for money');
@@ -310,7 +368,6 @@ class AppStrings {
   String get hoofdbeheerder => _t('Hoofdbeheerder', 'Main admin');
 
   String versie(String v) => 'Golf Live v$v';
-  String aanvragenN(int n) => _t('$n aanvragen', '$n requests');
 
   // ── Leden ─────────────────────────────────────────────────────────────────
   String get lidToevoegen => _t('Lid toevoegen', 'Add member');
@@ -320,15 +377,11 @@ class AppStrings {
   String get heer => _t('Heer', 'Man');
   String get dame => _t('Dame', 'Woman');
   String get standaardTee => _t('Standaard tee', 'Default tee');
-  String get emailGoogle => _t('E-mail (Google-account)', 'Email (Google account)');
+  String get emailGoogle => _t('E-mail (Google of eigen adres)', 'Email (Google or own address)');
   String get beheerder => _t('Beheerder', 'Admin');
   String get lidVerwijderenVraag => _t('Lid verwijderen?', 'Delete member?');
   String get lidVerwijderenUitleg => _t('Oude rondes blijven zoals ze zijn.',
       'Old rounds stay as they are.');
-  String get aanvragen => _t('Aanvragen', 'Requests');
-  String get nieuwLid => _t('Nieuw lid', 'New member');
-  String get koppelAanLid => _t('Koppel aan lid', 'Link to member');
-  String get weigeren => _t('Weigeren', 'Decline');
   String get ongeldigeHi => _t('Tussen −10 en 54', 'Between −10 and 54');
   String get verplicht => _t('Verplicht', 'Required');
   String get ongeldigEmail => _t('Geen geldig e-mailadres', 'Not a valid email');

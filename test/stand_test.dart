@@ -77,6 +77,64 @@ void main() {
     expect(s.regels[2].prijs, 0);
   });
 
+  group('volgorde gelijke stand per ronde', () {
+    // Beide 36 punten. a: laatste 3 = 7, laatste hole 3.
+    // b: laatste 3 = 8, laatste hole 2.
+    Stand stand(List<Beslissing> beslissers) {
+      final r = testRonde([testSpeler('a'), testSpeler('b'), testSpeler('c')])
+          .copyWith(beslissers: beslissers);
+      return berekenStand(r, {
+        'a': vol('a', 5, anders: {1: 6, 18: 4}),
+        'b': vol('b', 5, anders: {1: 6, 2: 6, 16: 3, 18: 5}),
+        'c': vol('c', 7),
+      });
+    }
+
+    test('standaard: laatste 3 eerst', () {
+      final s = stand(Beslissing.values);
+      expect(s.regels.first.speler.lidId, 'b');
+      expect(s.uitleg.first.op, Beslissing.laatste3);
+    });
+
+    test('laatste hole vooraan', () {
+      final s = stand([Beslissing.laatsteHole, Beslissing.laatste3]);
+      expect(s.regels.first.speler.lidId, 'a');
+      expect(s.uitleg.first.op, Beslissing.laatsteHole);
+      expect(s.uitleg.first.waardeWinnaar, 3);
+      expect(s.uitleg.first.waardeTweede, 2);
+    });
+
+    test('alles uit: plaats delen', () {
+      final s = stand(const []);
+      expect(s.regels[0].plaats, 1);
+      expect(s.regels[1].plaats, 1);
+      expect(s.uitleg, isEmpty);
+      expect(s.regels[0].prijs, 750);
+    });
+
+    test('handicap vooraan: laagste PH wint', () {
+      final r = testRonde([testSpeler('a', ph: 18), testSpeler('b', ph: 17)])
+          .copyWith(beslissers: [Beslissing.handicap, Beslissing.laatste3]);
+      // Gelijk op punten (36), a beter op de laatste 3.
+      final s = berekenStand(r, {
+        'a': vol('a', 5, anders: {1: 6, 18: 4}),
+        'b': vol('b', 5, anders: {18: 4}), // geen slag op SI 18
+      });
+      expect(s.regels[0].punten, s.regels[1].punten);
+      expect(s.regels.first.speler.lidId, 'b');
+      expect(s.uitleg.first.op, Beslissing.handicap);
+    });
+
+    test('opgeslagen en weer gelezen; oud document = standaard', () {
+      final r = testRonde([testSpeler('a')]).copyWith(
+          beslissers: [Beslissing.laatste9, Beslissing.handicap]);
+      expect(Ronde.fromJson(r.id, r.toJson()).beslissers,
+          [Beslissing.laatste9, Beslissing.handicap]);
+      final oud = r.toJson()..remove('beslissers');
+      expect(Ronde.fromJson(r.id, oud).beslissers, Beslissing.values);
+    });
+  });
+
   test('gestopt en doet mee: niet gespeelde holes 0 punten', () {
     final r = testRonde([testSpeler('a'), testSpeler('b'), testSpeler('c')]);
     final s = berekenStand(r, {

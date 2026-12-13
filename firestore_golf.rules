@@ -4,6 +4,8 @@
     // `match /databases/{database}/documents { … }` en publiceer het geheel
     // (tool/rules_samenvoegen.js doet dat). Nooit dit bestand los deployen.
 
+    // Elke golf-regel eist een bevestigd e-mailadres én een golfToegang-
+    // document (golfLid). Wie niet bekend is, kan niets lezen of schrijven.
     function golfIngelogd() {
       return request.auth != null && request.auth.token.email != null
         && request.auth.token.email_verified == true;
@@ -28,7 +30,7 @@
     // dat weg; niemand wijzigt zijn eigen toegang; hoofdbeheerder alleen via
     // de console.
     match /golfToegang/{email} {
-      allow read: if golfLid() || (golfIngelogd() && email == golfEmail());
+      allow read: if golfLid();
       allow create: if golfBeheerder() && email != golfEmail()
         && request.resource.data.keys().hasOnly(['lidId', 'beheerder', 'hoofdbeheerder'])
         && request.resource.data.lidId is string
@@ -43,13 +45,6 @@
       allow delete: if golfBeheerder() && email != golfEmail()
         && resource.data.get('hoofdbeheerder', false) == false
         && (resource.data.get('beheerder', false) == false || golfHoofd());
-    }
-
-    // Toegang vragen: alleen voor je eigen e-mailadres.
-    match /golfAanvragen/{email} {
-      allow read, delete: if golfBeheerder() || (golfIngelogd() && email == golfEmail());
-      allow create, update: if golfIngelogd() && email == golfEmail()
-        && request.resource.data.keys().hasOnly(['naam', 'tijd']);
     }
 
     // Leden: beheerder; elk lid mag alleen zijn eigen handicap index wijzigen.

@@ -8,7 +8,6 @@ import 'repo.dart';
 /// daarna elke wijziging.
 class GeheugenRepo implements GolfRepo {
   final toegangen = <String, Toegang>{};
-  final aanvraagLijst = <String, Aanvraag>{};
   final ledenMap = <String, Lid>{};
   final banenMap = <String, Baan>{};
   Instellingen inst = const Instellingen();
@@ -33,9 +32,6 @@ class GeheugenRepo implements GolfRepo {
   Stream<List<Toegang>> alleToegang() =>
       _volg(() => toegangen.values.toList());
   @override
-  Stream<List<Aanvraag>> aanvragen() =>
-      _volg(() => aanvraagLijst.values.toList());
-  @override
   Stream<List<Lid>> leden() => _volg(() => ledenMap.values.toList()
     ..sort((a, b) => a.naam.toLowerCase().compareTo(b.naam.toLowerCase())));
   @override
@@ -53,18 +49,6 @@ class GeheugenRepo implements GolfRepo {
   @override
   Stream<ScoresStand> scores(String rondeId) =>
       _volg(() => ScoresStand(Map.of(scoresMap[rondeId] ?? {})));
-
-  @override
-  Future<void> vraagToegang(Aanvraag a) async {
-    aanvraagLijst[a.email] = a;
-    _klaar();
-  }
-
-  @override
-  Future<void> verwijderAanvraag(String email) async {
-    aanvraagLijst.remove(email);
-    _klaar();
-  }
 
   @override
   Future<void> bewaarToegang(Toegang t) async {

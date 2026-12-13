@@ -3,8 +3,6 @@ import '../models/models.dart';
 import 'prijzen.dart';
 import 'scoring.dart';
 
-enum Beslissing { laatste3, laatste6, laatste9, laatsteHole, handicap }
-
 class StandRegel {
   final RondeSpeler speler;
 
@@ -19,7 +17,8 @@ class StandRegel {
   final bool nr;
   final Gestopt? gestopt;
   final bool deelnemer;
-  final List<int> beslissers; // punten laatste 3, 6, 9, laatste hole
+  /// Waarde per beslisregel (punten op de laatste holes, of de PH).
+  final Map<Beslissing, int> beslissers;
   int? plaats;
   bool gedeeld = false;
   int prijs = 0;
@@ -134,20 +133,31 @@ Stand berekenStand(Ronde ronde, Map<String, SpelerScores> scores) {
       nr: nr,
       gestopt: gestopt,
       deelnemer: deelnemer,
-      beslissers: [laatste(3), laatste(6), laatste(9), laatste(1)],
+      beslissers: {
+        Beslissing.laatste3: laatste(3),
+        Beslissing.laatste6: laatste(6),
+        Beslissing.laatste9: laatste(9),
+        Beslissing.laatsteHole: laatste(1),
+        Beslissing.handicap: s.ph,
+      },
     ));
   }
 
   // Volgorde: wie kan winnen, dan NR (deelnemer), dan niet-deelnemers.
+  // Meer punten wint; bij de handicap wint de laagste PH.
+  int vergelijkOp(Beslissing k, StandRegel a, StandRegel b) =>
+      k == Beslissing.handicap
+          ? a.beslissers[k]!.compareTo(b.beslissers[k]!)
+          : b.beslissers[k]!.compareTo(a.beslissers[k]!);
   int groep(StandRegel r) => r.kanWinnen ? 0 : (r.deelnemer ? 1 : 2);
   int vergelijkPrestatie(StandRegel a, StandRegel b) {
     var c = a.tegenPar.compareTo(b.tegenPar);
     if (c != 0) return c;
-    for (var i = 0; i < 4; i++) {
-      c = b.beslissers[i].compareTo(a.beslissers[i]);
+    for (final k in ronde.beslissers) {
+      c = vergelijkOp(k, a, b);
       if (c != 0) return c;
     }
-    return a.speler.ph.compareTo(b.speler.ph);
+    return 0;
   }
 
   regels.sort((a, b) {
@@ -215,17 +225,9 @@ Stand berekenStand(Ronde ronde, Map<String, SpelerScores> scores) {
     // Wie nog niet gespeeld heeft, staat alleen toevallig gelijk.
     if (a.gespeeld == 0 || b.gespeeld == 0) continue;
     if ((a.plaats ?? 99) > grens) break;
-    var op = Beslissing.handicap;
-    var wa = a.speler.ph, wb = b.speler.ph;
-    for (var k = 0; k < 4; k++) {
-      if (a.beslissers[k] != b.beslissers[k]) {
-        op = Beslissing.values[k];
-        wa = a.beslissers[k];
-        wb = b.beslissers[k];
-        break;
-      }
-    }
-    uitleg.add(GelijkeStand(a.plaats!, a.speler.naam, b.speler.naam, op, wa, wb));
+    final op = ronde.beslissers.firstWhere((k) => vergelijkOp(k, a, b) != 0);
+    uitleg.add(GelijkeStand(a.plaats!, a.speler.naam, b.speler.naam, op,
+        a.beslissers[op]!, b.beslissers[op]!));
   }
 
   return Stand(

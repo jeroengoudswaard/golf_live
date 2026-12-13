@@ -21,8 +21,6 @@ class FirestoreRepo implements GolfRepo {
 
   CollectionReference<Map<String, dynamic>> get _toegang =>
       _db.collection('golfToegang');
-  CollectionReference<Map<String, dynamic>> get _aanvragen =>
-      _db.collection('golfAanvragen');
   CollectionReference<Map<String, dynamic>> get _leden =>
       _db.collection('golfLeden');
   CollectionReference<Map<String, dynamic>> get _banen =>
@@ -47,17 +45,17 @@ class FirestoreRepo implements GolfRepo {
   }
 
   @override
-  Stream<Toegang?> toegang(String email) => _toegang.doc(email).snapshots().map(
-      (d) => d.exists ? Toegang.fromJson(d.id, d.data()!) : null);
+  Stream<Toegang?> toegang(String email) => _toegang
+      .doc(email)
+      .snapshots()
+      // "Bestaat niet" uit de lokale cache zegt niets: wacht op de server.
+      .where((d) => d.exists || !d.metadata.isFromCache)
+      .map((d) => d.exists ? Toegang.fromJson(d.id, d.data()!) : null);
 
   @override
   Stream<List<Toegang>> alleToegang() => _toegang.snapshots().map((q) =>
       [for (final d in q.docs) Toegang.fromJson(d.id, d.data())]);
 
-  @override
-  Stream<List<Aanvraag>> aanvragen() => _aanvragen.snapshots().map((q) =>
-      [for (final d in q.docs) Aanvraag.fromJson(d.id, d.data())]
-        ..sort((a, b) => a.tijd.compareTo(b.tijd)));
 
   @override
   Stream<List<Lid>> leden() => _leden.snapshots().map((q) =>
@@ -93,12 +91,6 @@ class FirestoreRepo implements GolfRepo {
             vanCache: q.metadata.isFromCache,
           ));
 
-  @override
-  Future<void> vraagToegang(Aanvraag a) =>
-      _vuur(_aanvragen.doc(a.email).set(a.toJson()));
-  @override
-  Future<void> verwijderAanvraag(String email) =>
-      _vuur(_aanvragen.doc(email).delete());
   @override
   Future<void> bewaarToegang(Toegang t) =>
       _vuur(_toegang.doc(t.email).set(t.toJson()));

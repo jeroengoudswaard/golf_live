@@ -23,6 +23,12 @@ class RondeOpzet {
   MaxScore maxScore = MaxScore.whs;
   int inleg = 500;
 
+  /// Gelijke stand: alle regels in volgorde; [beslissersUit] staan uit.
+  List<Beslissing> beslisVolgorde = [...Beslissing.values];
+  final Set<Beslissing> beslissersUit = {};
+  List<Beslissing> get beslissers =>
+      [for (final b in beslisVolgorde) if (!beslissersUit.contains(b)) b];
+
   /// "Verschillende tees" (Meer, per telefoon). Uit: [eenTee] voor iedereen.
   bool verschillendeTees = false;
   TeeKeuze? eenTee;
@@ -49,6 +55,11 @@ class RondeOpzet {
     vorm = r.vorm;
     maxScore = r.maxScore;
     inleg = r.inleg;
+    beslisVolgorde = [
+      ...r.beslissers,
+      for (final b in Beslissing.values) if (!r.beslissers.contains(b)) b
+    ];
+    beslissersUit.addAll(beslisVolgorde.where((b) => !r.beslissers.contains(b)));
     for (final sp in r.spelers.values) {
       perSpeler[sp.lidId] = TeeKeuze(sp.tee, !sp.dame);
     }
@@ -168,6 +179,7 @@ RondeSpeler bouwSpeler(Lid lid, Baan baan, RondeOpzet o, int allowance,
     inleg: opzet.inleg,
     status: 'open',
     spelers: spelers,
+    beslissers: opzet.beslissers,
   );
   final scores = <SpelerScores>[];
   for (var f = 0; f < opzet.flights.length; f++) {

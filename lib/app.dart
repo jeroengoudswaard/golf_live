@@ -47,7 +47,9 @@ class _GolfLiveAppState extends State<GolfLiveApp> with WidgetsBindingObserver {
       _authBekend = true;
     } else {
       _authSub = AuthService.instance.wijzigingen.listen((u) {
-        _zetGebruiker(u?.email, u?.displayName);
+        // Alleen een bevestigd adres telt als ingelogd (Google is dat altijd).
+        final ok = u != null && u.emailVerified;
+        _zetGebruiker(ok ? u.email : null, u?.displayName);
         setState(() => _authBekend = true);
       });
     }
@@ -136,7 +138,8 @@ class _Laden extends StatelessWidget {
       );
 }
 
-/// Na inloggen: wachten op toegang, dan lid → start, anders "geen toegang".
+/// Na inloggen: wachten op toegang, dan lid → start. Geen toegang: melding op
+/// het inlogscherm en uitloggen.
 class ThuisPoort extends StatelessWidget {
   const ThuisPoort({super.key});
 
@@ -147,7 +150,15 @@ class ThuisPoort extends StatelessWidget {
       listenable: sessie,
       builder: (context, _) {
         if (!sessie.toegangGeladen) return const _Laden();
-        if (!sessie.isLid) return const GeenToegangScherm();
+        if (sessie.geenToegang) {
+          final tekst = context.s.geenToegang(sessie.email);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            AuthService.instance.melding.value = tekst;
+            AuthService.instance.meldAf();
+          });
+          return const _Laden();
+        }
+        if (!sessie.isLid) return const ToegangFoutScherm();
         return const StartScherm();
       },
     );

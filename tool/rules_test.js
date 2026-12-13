@@ -5,13 +5,16 @@
 const P = process.env.PROJECT || 'strokes-gained-91d78';
 const BASE = `http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents`;
 
-function jwt(email) {
+// '!' voor het adres = onbevestigd wachtwoord-account.
+function jwt(wie) {
+  const onbevestigd = wie.startsWith('!');
+  const email = onbevestigd ? wie.slice(1) : wie;
   const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const nu = Math.floor(Date.now() / 1000);
   return `${b({ alg: 'none', typ: 'JWT' })}.${b({
     iss: `https://securetoken.google.com/${P}`, aud: P, sub: email, user_id: email,
-    email, email_verified: true, iat: nu, exp: nu + 3600, auth_time: nu,
-    firebase: { sign_in_provider: 'google.com', identities: {} },
+    email, email_verified: !onbevestigd, iat: nu, exp: nu + 3600, auth_time: nu,
+    firebase: { sign_in_provider: onbevestigd ? 'password' : 'google.com', identities: {} },
   })}.`;
 }
 
@@ -72,10 +75,32 @@ async function verwacht(omschrijving, belofte, ok) {
 
   console.log('— Toegang en lezen');
   await verwacht('niet-lid leest leden', lees(X, 'golfLeden/j'), false);
-  await verwacht('niet-lid leest eigen toegang', lees(X, `golfToegang/${X}`), true);
+  await verwacht('niet-lid leest eigen toegang', lees(X, `golfToegang/${X}`), false);
   await verwacht('lid leest leden', lees(K, 'golfLeden/j'), true);
-  await verwacht('niet-lid vraagt toegang voor zichzelf', commit(X, [zet(`golfAanvragen/${X}`, { naam: 'X', tijd: 1 })]), true);
-  await verwacht('niet-lid vraagt toegang voor een ander', commit(X, [zet(`golfAanvragen/${S}`, { naam: 'X', tijd: 1 })]), false);
+  await verwacht('niet-lid vraagt toegang (aanvragen bestaan niet meer)', commit(X, [zet(`golfAanvragen/${X}`, { naam: 'X', tijd: 1 })]), false);
+  await verwacht('adres met hoofdletters in het token = lid', lees('Kees@Test.NL', 'golfLeden/j'), true);
+
+  // Een open ronde met een scoredocument om op te testen.
+  await commit('owner', [
+    zet('golfRondes/r9', { datum: 1, maker: K, status: 'open', spelers: {} }),
+    zet('golfRondes/r9/scores/k', { flight: 1, flightEmails: [K], holes: {} }),
+  ]);
+  const O = 'onbekend@test.nl';
+  for (const [wie, wat] of [['!' + K, 'onbevestigd lid'], [O, 'bevestigd maar onbekend']]) {
+    console.log(`— ${wat}: niets`);
+    const eigen = wie.replace('!', '');
+    for (const pad of [`golfToegang/${eigen}`, `golfToegang/${J}`, 'golfLeden/k', 'golfBanen/x',
+      'golfInstellingen/groep', 'golfRondes/r9', 'golfRondes/r9/scores/k']) {
+      await verwacht(`${wat} leest ${pad}`, lees(wie, pad), false);
+    }
+    await verwacht(`${wat} zet eigen toegang`, commit(wie, [zet(`golfToegang/${eigen}`, { lidId: 'k' })]), false);
+    await verwacht(`${wat} wijzigt eigen HI`, commit(wie, [wijzig('golfLeden/k', { handicapIndex: 1 }, ['handicapIndex'])]), false);
+    await verwacht(`${wat} maakt ronde`, commit(wie, [zet('golfRondes/rx', { datum: 1, maker: eigen, status: 'open', spelers: {} })]), false);
+    await verwacht(`${wat} zet score`, commit(wie, [wijzig('golfRondes/r9/scores/k', { holes: { 1: 5 } }, ['holes.`1`'])]), false);
+    await verwacht(`${wat} vraagt toegang`, commit(wie, [zet(`golfAanvragen/${eigen}`, { naam: 'X', tijd: 1 })]), false);
+    await verwacht(`${wat} wijzigt banen`, commit(wie, [zet('golfBanen/x', { naam: 'X' })]), false);
+  }
+  await verwacht('Strokes Gained/Gym: onbevestigd eigen users/{uid}', commit('!' + O, [zet(`users/${O}/gym_sessions/a`, { x: 1 })]), false);
 
   console.log('— Eigen handicap');
   await verwacht('lid wijzigt eigen HI', commit(K, [wijzig('golfLeden/k', { handicapIndex: 26.1 }, ['handicapIndex'])]), true);

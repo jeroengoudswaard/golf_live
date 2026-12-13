@@ -41,8 +41,6 @@ Werknaam "Golf Live", repo `golf_live`.
 
 ## Datamodel
 - `golfToegang/{email}`: `lidId`, `beheerder`, `hoofdbeheerder`. Bepaalt wie lid is.
-- `golfAanvragen/{email}`: naam, datum. Wie inlogt zonder toegang, vraagt die
-  hier aan; de beheerder koppelt hem in Leden aan een (nieuw) lid.
 - `golfLeden/{lidId}`: naam, handicapIndex, geslacht, standaardTee.
 - `golfBanen/{baanId}`: naam, `holes[18]{nr, par, si, parDames?, siDames?}`,
   `tees[]{kleur, heren, cr, sr, par, voor9{cr,sr,par}?, achter9{cr,sr,par}?}`.
@@ -50,6 +48,7 @@ Werknaam "Golf Live", repo `golf_live`.
 - `golfRondes/{rondeId}`: datum, `maker` (e-mail), baan-snapshot, holes (`voor9|achter9|18`),
   vorm (`stableford|strokeplay`), allowance, `maxScore` (`whs|geen`), `inleg` (in centen), status (`open|klaar`), `wieBetaalt` (standaard true),
   `uitslag{winnaars, gesloten}` (bij afsluiten; de startpagina leest geen scores),
+  `beslissers[]` (volgorde gelijke stand),
   `spelers{lidId: naam, hi, tee, cr, sr, par, ph, flight}`, flights.
 - `golfRondes/{rondeId}/scores/{lidId}`: flight, `flightEmails[]`,
   `gestopt{naHole, inPot}?`, `holes{"1": 5}` (in
@@ -66,8 +65,31 @@ in Strokes Gained: ≤ 200 m par 3, ≤ 430 m par 4, anders par 5. De beheerder
 controleert het voorstel met de scorekaart; de som moet gelijk zijn aan de par
 van de tee (anders waarschuwing). SI altijd handmatig, nooit schatten.
 
+## Inloggen
+- Google-adressen: "Inloggen met Google". Andere adressen: e-mail en
+  wachtwoord (provider "E-mail/wachtwoord" staat aan in Firebase).
+- Geen "account maken". "Eerste keer of wachtwoord kwijt?": de app maakt zo
+  nodig het account aan met een willekeurig wachtwoord, logt meteen uit en
+  laat Firebase een mail sturen met een link om een wachtwoord te kiezen.
+  Die link bevestigt ook het adres. Altijd dezelfde melding ("mail gestuurd"),
+  zodat niemand kan nagaan welke adressen bestaan.
+- @gmail.com en @googlemail.com: geen wachtwoord, melding "gebruik Inloggen
+  met Google".
+- Alleen een bevestigd adres telt als ingelogd. Onbevestigd na inloggen met
+  wachtwoord: bevestigingsmail en uitloggen.
+- Adressen altijd `trim().toLowerCase()` (app) en `.lower()` (rules).
+- Toegang = een `golfToegang/{email}`-document; de beheerder vult het adres
+  in bij het lid. Geen aanvragen. Onbekend adres: melding "Vraag de
+  beheerder" op het inlogscherm en uitloggen.
+- Firebase-fouten worden vaste teksten (`services/auth_fouten.dart`, getest);
+  onbekend account en verkeerd wachtwoord geven dezelfde melding.
+- Rules: elke golf-regel eist `email_verified` én een `golfToegang`-document
+  (`golfLid()`), ook het lezen van je eigen toegang. De gedeelde regel
+  `users/{uid}` (Strokes Gained, Gym Tracker; alleen Google) eist sinds dit ook
+  `email_verified`; `tool/rules_samenvoegen.js` zet dat erin.
+
 ## Rechten (in de rules afdwingen, niet alleen in de UI)
-- Inloggen met Google; het e-mailadres koppelt aan het lid. De app onthoudt dit.
+- Inloggen: zie Inloggen. Het e-mailadres koppelt aan het lid; de app onthoudt dit.
 - Lezen: alle leden.
 - Scores en `gestopt` schrijven: jouw e-mail staat in `flightEmails`, of je
   bent maker of beheerder; en de ronde is `open`.
@@ -124,6 +146,12 @@ Geen maximum (pure strokeplay):
 - Ontbreekt er bij afsluiten een hole, dan krijgt de speler `NR` (geen prijs).
 
 ## Gelijke stand (ook bij strokeplay op stablefordpunten)
+Standaardvolgorde hieronder. De organisator (maker of beheerder) kan per ronde
+bij het opzetten of aanpassen de volgorde slepen en regels uitvinken (tegel
+"Gelijke stand", sheet met vinkjes en sleepgrepen). Opgeslagen als
+`beslissers` in de ronde: de actieve regels in volgorde (`laatste3`,
+`laatste6`, `laatste9`, `laatsteHole`, `handicap`); ontbreekt het veld, dan
+geldt de standaard. Alles uit: plaats delen.
 1. Meeste punten op de laatste 3 holes (bij 18: hole 16–18).
 2. Laatste 6. 3. Laatste 9. 4. Laatste hole.
 5. Laagste playing handicap.
@@ -245,7 +273,7 @@ Ontwerpregel: niets tonen zonder functie op dat moment, elk gegeven één keer,
    "Eindstand".
 9. Meer: taal, thema, "Deze ronde" (Wie betaalt wie, vanuit een ronde),
    "Verschillende tees", "Mijn handicap", account; voor de beheerder: playing
-   handicap (95/100%), leden (met aanvragen) en banen. Beheerder aan/uit bij een
+   handicap (95/100%), leden en banen. Beheerder aan/uit bij een
    lid alleen voor de hoofdbeheerder.
 10. Holes invullen (beheerder): 1–9 / 10–18, per hole par (3/4/5) en SI.
     Par en SI gelden voor heren én dames. Alleen als de schakelaar "Dames
@@ -286,6 +314,9 @@ Meer > "Verschillende tees", per telefoon, standaard uit.
   `build/firestore.rules`; met `--publiceer` wordt het geheel gepubliceerd.
 - `node tool/rules_test.js`: regeltests tegen de emulator.
 - `node tool/genereer_banen.js ../strokes_gained`: maakt `lib/data/banen_nl.dart`.
+  Banen die daar ontbreken: `node tool/importeer_golfevent.js <golfevent_nl_banen.json> <naam>`
+  (export van golfevent.app, staat in Google Drive onder Golf/StrokesGained) zet
+  ze in `tool/extra_banen.json`; daarna opnieuw genereren.
 - Android: package `nl.goudswaard.golf_live`, `google-services.json` aanwezig.
   Release-ondertekening met de sleutel van Gym Tracker via `android/key.properties`
   (nooit committen); de SHA-1 staat in de Firebase Android-app.

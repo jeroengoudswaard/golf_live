@@ -189,6 +189,9 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
                     if (baan != null)
                       tegel(s.teesEnPh, _phSamenvatting(baan),
                           () => _toonTees(context, baan)),
+                    const SizedBox(height: 8),
+                    tegel(s.gelijkeStandRegels, s.beslisSamenvatting(o.beslissers),
+                        () => _toonBeslissers(context)),
                     Label(s.inleg),
                     CardContainer(
                       donker: d,
@@ -341,6 +344,65 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
         _geslachtGenegeerd = false;
       });
     }
+  }
+
+  /// Gelijke stand: slepen voor de volgorde, vinkje voor aan/uit.
+  void _toonBeslissers(BuildContext context) {
+    toonSheet(context, (ctx) {
+      return StatefulBuilder(builder: (ctx, zet) {
+        final s = ctx.s;
+        final d = ctx.donker;
+        void wijzig(VoidCallback f) {
+          zet(f);
+          if (mounted) setState(() {});
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SheetKop(titel: s.gelijkeStandRegels),
+            Flexible(
+              child: ReorderableListView(
+                shrinkWrap: true,
+                buildDefaultDragHandles: false,
+                onReorderItem: (van, naar) => wijzig(() =>
+                    o.beslisVolgorde.insert(naar, o.beslisVolgorde.removeAt(van))),
+                children: [
+                  for (final (i, b) in o.beslisVolgorde.indexed)
+                    ListTile(
+                      key: ValueKey(b),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                      leading: Checkbox(
+                        value: !o.beslissersUit.contains(b),
+                        onChanged: (aan) => wijzig(() => aan == true
+                            ? o.beslissersUit.remove(b)
+                            : o.beslissersUit.add(b)),
+                      ),
+                      title: Text(s.beslisser(b),
+                          style: TextStyle(
+                              color: o.beslissersUit.contains(b)
+                                  ? AppKleuren.tekstZacht(d)
+                                  : AppKleuren.tekst(d))),
+                      trailing: ReorderableDragStartListener(
+                        index: i,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Icon(Icons.drag_handle,
+                              color: AppKleuren.tekstMos(d)),
+                        ),
+                      ),
+                      onTap: () => wijzig(() => o.beslissersUit.contains(b)
+                          ? o.beslissersUit.remove(b)
+                          : o.beslissersUit.add(b)),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        );
+      });
+    });
   }
 
   void _toonTees(BuildContext context, Baan baan) {

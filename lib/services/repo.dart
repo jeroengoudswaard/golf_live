@@ -18,7 +18,6 @@ class ScoresStand {
 abstract class GolfRepo {
   Stream<Toegang?> toegang(String email);
   Stream<List<Toegang>> alleToegang();
-  Stream<List<Aanvraag>> aanvragen();
   Stream<List<Lid>> leden();
   Stream<List<Baan>> banen();
   Stream<Instellingen> instellingen();
@@ -28,8 +27,6 @@ abstract class GolfRepo {
   Stream<Ronde?> ronde(String id);
   Stream<ScoresStand> scores(String rondeId);
 
-  Future<void> vraagToegang(Aanvraag a);
-  Future<void> verwijderAanvraag(String email);
   Future<void> bewaarToegang(Toegang t);
   Future<void> verwijderToegang(String email);
   Future<void> bewaarLid(Lid l);

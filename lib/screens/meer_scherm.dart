@@ -118,7 +118,7 @@ class MeerScherm extends StatelessWidget {
                     navTegel(Icons.group_outlined, s.leden, () {
                       Navigator.push(context,
                           MaterialPageRoute(builder: (_) => const LedenScherm()));
-                    }, sub: sessie.aanvragen.isEmpty ? null : s.aanvragenN(sessie.aanvragen.length)),
+                    }),
                     navTegel(Icons.flag_outlined, s.banen, () {
                       Navigator.push(context,
                           MaterialPageRoute(builder: (_) => const BanenScherm()));

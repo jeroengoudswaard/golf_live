@@ -1,6 +1,7 @@
 // Maakt lib/data/banen_nl.dart uit strokes_gained:
 //   - CR/SR/par per tee: lib/services/nederland_banen.dart, aangevuld met
-//     lib/services/voorbeeld_banen.dart (o.a. Leeuwenbergh en Heiloo)
+//     lib/services/voorbeeld_banen.dart (o.a. Leeuwenbergh en Heiloo) en
+//     tool/extra_banen.json (golfevent.app, via tool/importeer_golfevent.js)
 //   - par-voorstel per hole: afstand tee → (knik) → green uit csv/*.csv,
 //     met de grenzen van HoleBouwer.derivePar (≤ 200 m par 3, ≤ 430 m par 4).
 // SI staat nergens: die vult de beheerder altijd zelf in.
@@ -19,7 +20,9 @@ function leesJson(bestand) {
 // Ontdubbelen op id; nederland_banen.dart gaat voor.
 const lijst = [];
 const ids = new Set();
-for (const b of [...leesJson('nederland_banen.dart'), ...leesJson('voorbeeld_banen.dart')]) {
+const extraPad = path.join(__dirname, 'extra_banen.json');
+const extra = fs.existsSync(extraPad) ? JSON.parse(fs.readFileSync(extraPad, 'utf8')) : [];
+for (const b of [...leesJson('nederland_banen.dart'), ...leesJson('voorbeeld_banen.dart'), ...extra]) {
   if (ids.has(b.id)) continue;
   ids.add(b.id);
   lijst.push(b);
@@ -100,7 +103,7 @@ const doel = path.join(__dirname, '..', 'lib', 'data', 'banen_nl.dart');
 fs.mkdirSync(path.dirname(doel), { recursive: true });
 fs.writeFileSync(doel,
   `// GEGENEREERD door tool/genereer_banen.js — niet met de hand aanpassen.\n` +
-  `// CR/SR uit strokes_gained (nederland_banen.dart + voorbeeld_banen.dart); "par" = voorstel per hole\n` +
+  `// CR/SR uit strokes_gained (nederland_banen.dart + voorbeeld_banen.dart) en tool/extra_banen.json; "par" = voorstel per hole\n` +
   `// uit de afstanden in de GPS-CSV's. SI staat er bewust niet in.\n` +
   `// ignore_for_file: lines_longer_than_80_chars\n\n` +
   `const kBanenNlJson = r'''\n${JSON.stringify(uit)}\n''';\n`);

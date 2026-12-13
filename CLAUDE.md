@@ -72,6 +72,10 @@ Gedeeld:
   `tees[]{kleur, heren, cr, sr, par, voor9{cr,sr,par}?, achter9{cr,sr,par}?}`,
   `groep` (namens welke groep het laatst bewaard; de rules eisen dat je daar
   beheerder bent).
+  Strokes Gained leest deze collectie ook (Stableford gebruikt `naam` en
+  `holes[].nr/si/siDames` als echte SI; Google-login, dus de leesregel "elk
+  bevestigd account" moet blijven). Velden of die regel wijzigen: ook
+  `strokes_gained/lib/services/golf_live_si.dart` nalopen.
 
 Ronde en scores:
 - `rondes/{rondeId}`: datum, `maker` (e-mail), baan-snapshot, holes (`voor9|achter9|18`),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app.dart' show scaffoldMessengerKey;
 import '../app_config.dart';
 import '../app_scope.dart';
 import '../app_versie.dart';
@@ -45,6 +46,7 @@ class MeerScherm extends StatelessWidget {
       listenable: Listenable.merge([sessie, cfg]),
       builder: (context, _) {
         final lid = sessie.lid;
+        final meerGroepen = sessie.mijnGroepen.length > 1;
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
           children: [
@@ -71,6 +73,27 @@ class MeerScherm extends StatelessWidget {
               onSelectionChanged: (v) => cfg.setModus(v.first),
             ),
             if (live != null) _DezeRonde(live: live!),
+            // Groep: wisselen alleen als je lid bent van meer groepen; een
+            // nieuwe groep maken kan elk lid.
+            Label(s.groep),
+            CardContainer(
+              donker: d,
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(children: [
+                if (meerGroepen)
+                  navTegel(Icons.groups_outlined, sessie.groepNaam,
+                      () => _kiesGroep(context)),
+                ListTile(
+                  leading: Icon(Icons.group_add_outlined, color: AppKleuren.accent(d)),
+                  title: Text(s.nieuweGroep,
+                      style: TextStyle(
+                          color: AppKleuren.tekst(d), fontWeight: FontWeight.w600)),
+                  subtitle: Text(s.nieuweGroepSub),
+                  trailing: Icon(Icons.chevron_right, color: AppKleuren.tekstMos(d)),
+                  onTap: () => _nieuweGroep(context),
+                ),
+              ]),
+            ),
             const SizedBox(height: 16),
             CardContainer(
               donker: d,
@@ -115,6 +138,9 @@ class MeerScherm extends StatelessWidget {
                             sessie.repo.bewaarInstellingen(Instellingen(allowance: v.first)),
                       ),
                     ),
+                    navTegel(Icons.edit_outlined, s.groepsnaam,
+                        () => _hernoem(context),
+                        sub: sessie.groepNaam),
                     navTegel(Icons.group_outlined, s.leden, () {
                       Navigator.push(context,
                           MaterialPageRoute(builder: (_) => const LedenScherm()));
@@ -166,6 +192,94 @@ class MeerScherm extends StatelessWidget {
       body: Begrensd(child: inhoud),
     );
   }
+}
+
+/// Groep kiezen (alleen als je lid bent van meer groepen). De app begint
+/// daarna opnieuw op het startscherm van die groep.
+Future<void> _kiesGroep(BuildContext context) {
+  final sessie = context.sessie;
+  return toonSheet(context, (ctx) {
+    final s = ctx.s;
+    final d = ctx.donker;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetKop(titel: s.groepKiezen),
+        for (final t in sessie.mijnGroepen)
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+            title: Text(sessie.groepNamen[t.groepId] ?? '',
+                style: TextStyle(color: AppKleuren.tekst(d), fontWeight: FontWeight.w600)),
+            trailing: t.groepId == sessie.groepId
+                ? Icon(Icons.check, color: AppKleuren.accent(d))
+                : null,
+            onTap: () {
+              Navigator.pop(ctx);
+              if (t.groepId != sessie.groepId) sessie.kiesGroep(t.groepId);
+            },
+          ),
+      ],
+    );
+  });
+}
+
+/// Naam invullen in een sheet; geeft de naam terug of null.
+Future<String?> _vraagNaam(BuildContext context,
+    {required String titel, String? sub, String begin = '', required String knop}) {
+  final c = TextEditingController(text: begin);
+  return toonSheet<String>(context, (ctx) {
+    final s = ctx.s;
+    void klaar() {
+      final v = c.text.trim();
+      if (v.isEmpty) return;
+      Navigator.pop(ctx, v.length > 40 ? v.substring(0, 40) : v);
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetKop(titel: titel, sub: sub),
+        TextField(
+          controller: c,
+          autofocus: true,
+          maxLength: 40,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(labelText: s.groepsnaam),
+          onSubmitted: (_) => klaar(),
+        ),
+        const SizedBox(height: 8),
+        FilledButton(onPressed: klaar, child: Text(knop)),
+      ],
+    );
+  });
+}
+
+Future<void> _nieuweGroep(BuildContext context) async {
+  final s = context.s;
+  final sessie = context.sessie;
+  final naam = await _vraagNaam(context,
+      titel: s.nieuweGroep, sub: s.nieuweGroepUitleg, knop: s.maken);
+  if (naam == null) return;
+  await sessie.maakGroep(naam);
+  // De app begint opnieuw (andere groep); de melding komt in de nieuwe.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(s.groepGemaakt(naam))));
+  });
+}
+
+Future<void> _hernoem(BuildContext context) async {
+  final s = context.s;
+  final sessie = context.sessie;
+  final id = sessie.groepId;
+  if (id == null) return;
+  final naam = await _vraagNaam(context,
+      titel: s.groepsnaam, begin: sessie.groepNaam, knop: s.opslaan);
+  if (naam == null || naam == sessie.groepNaam) return;
+  sessie.groepNamen[id] = naam;
+  await sessie.repo.hernoemGroep(id, naam);
 }
 
 String _hi(double hi) =>

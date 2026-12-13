@@ -7,12 +7,30 @@ import 'repo.dart';
 /// Gedraagt zich als Firestore: streams geven meteen de huidige stand en
 /// daarna elke wijziging.
 class GeheugenRepo implements GolfRepo {
-  final toegangen = <String, Toegang>{};
-  final ledenMap = <String, Lid>{};
+  @override
+  String groepId = 'g1';
+
+  final groepenMap = <String, Groep>{};
+
+  /// Per groep: toegang, leden, instellingen, rondes en scores.
+  final _toegang = <String, Map<String, Toegang>>{};
+  final _leden = <String, Map<String, Lid>>{};
+  final _inst = <String, Instellingen>{};
+  final _rondes = <String, Map<String, Ronde>>{};
+  final _scores = <String, Map<String, Map<String, SpelerScores>>>{};
   final banenMap = <String, Baan>{};
-  Instellingen inst = const Instellingen();
-  final rondesMap = <String, Ronde>{};
-  final scoresMap = <String, Map<String, SpelerScores>>{};
+
+  Map<String, Toegang> get toegangen => _toegang.putIfAbsent(groepId, () => {});
+  Map<String, Lid> get ledenMap => _leden.putIfAbsent(groepId, () => {});
+  Instellingen get inst => _inst[groepId] ?? const Instellingen();
+  set inst(Instellingen i) => _inst[groepId] = i;
+  Map<String, Ronde> get rondesMap => _rondes.putIfAbsent(groepId, () => {});
+  Map<String, Map<String, SpelerScores>> get scoresMap =>
+      _scores.putIfAbsent(groepId, () => {});
+
+  /// Toegang direct in een bepaalde groep zetten (demo en tests).
+  Map<String, Toegang> toegangIn(String groep) => _toegang.putIfAbsent(groep, () => {});
+  Map<String, Lid> ledenIn(String groep) => _leden.putIfAbsent(groep, () => {});
 
   final _wijziging = StreamController<void>.broadcast();
   int _teller = 0;
@@ -27,7 +45,35 @@ class GeheugenRepo implements GolfRepo {
   }
 
   @override
-  Stream<Toegang?> toegang(String email) => _volg(() => toegangen[email]);
+  Stream<List<Toegang>> mijnGroepen(String email) => _volg(() => [
+        for (final e in _toegang.entries)
+          if (e.value[email] case final t?)
+            Toegang(
+                email: t.email,
+                lidId: t.lidId,
+                groepId: e.key,
+                beheerder: t.beheerder,
+                hoofdbeheerder: t.hoofdbeheerder),
+      ]);
+  @override
+  Stream<Groep?> groep(String id) => _volg(() => groepenMap[id]);
+
+  @override
+  Future<void> maakGroep(Groep g,
+      {required String maker, required String vanGroep, required Lid lid}) async {
+    groepenMap[g.id] = g;
+    toegangIn(g.id)[maker] = Toegang(
+        email: maker, lidId: lid.id, groepId: g.id, beheerder: true, hoofdbeheerder: true);
+    ledenIn(g.id)[lid.id] = lid;
+    _klaar();
+  }
+
+  @override
+  Future<void> hernoemGroep(String id, String naam) async {
+    groepenMap[id] = Groep(id: id, naam: naam);
+    _klaar();
+  }
+
   @override
   Stream<List<Toegang>> alleToegang() =>
       _volg(() => toegangen.values.toList());

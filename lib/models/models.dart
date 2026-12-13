@@ -9,34 +9,52 @@ Map<String, dynamic> _map(Object? v) =>
     v is Map ? v.map((k, w) => MapEntry('$k', w)) : <String, dynamic>{};
 List<dynamic> _lijst(Object? v) => v is List ? v : const [];
 
-/// golfToegang/{email}: wie lid is.
+/// golfGroepen/{groepId}: een golfgroep met eigen leden, rondes en
+/// instellingen. De banenbibliotheek is gedeeld.
+class Groep {
+  final String id;
+  final String naam;
+  const Groep({required this.id, required this.naam});
+}
+
+/// golfGroepen/{groepId}/toegang/{email}: wie lid is van die groep.
 class Toegang {
   final String email;
   final String lidId;
   final bool beheerder;
 
-  /// Alleen de hoofdbeheerder maakt anderen beheerder (of haalt dat weg).
-  /// Wordt alleen in de Firebase-console gezet.
+  /// Uit het pad: de groep waar deze toegang bij hoort.
+  final String groepId;
+
+  /// Alleen de hoofdbeheerder van de groep (wie hem maakte) maakt anderen
+  /// beheerder of haalt dat weg.
   final bool hoofdbeheerder;
   const Toegang(
       {required this.email,
       required this.lidId,
+      this.groepId = '',
       this.beheerder = false,
       this.hoofdbeheerder = false});
 
+  /// `email` staat ook als veld in het document: daarop zoekt de app de
+  /// groepen van een gebruiker (collection group query).
   Map<String, dynamic> toJson() => {
+        'email': email,
         'lidId': lidId,
         'beheerder': beheerder,
         if (hoofdbeheerder) 'hoofdbeheerder': true,
       };
-  factory Toegang.fromJson(String email, Map<String, dynamic> j) => Toegang(
-      email: email,
-      lidId: '${j['lidId'] ?? ''}',
-      beheerder: j['beheerder'] == true || j['hoofdbeheerder'] == true,
-      hoofdbeheerder: j['hoofdbeheerder'] == true);
+  factory Toegang.fromJson(String email, Map<String, dynamic> j,
+          {String groepId = ''}) =>
+      Toegang(
+          email: email,
+          groepId: groepId,
+          lidId: '${j['lidId'] ?? ''}',
+          beheerder: j['beheerder'] == true || j['hoofdbeheerder'] == true,
+          hoofdbeheerder: j['hoofdbeheerder'] == true);
 }
 
-/// golfLeden/{lidId}.
+/// golfGroepen/{groepId}/leden/{lidId}.
 class Lid {
   final String id;
   final String naam;
@@ -224,7 +242,7 @@ class Baan {
       );
 }
 
-/// golfInstellingen/groep.
+/// golfGroepen/{groepId}/instellingen/groep.
 class Instellingen {
   final int allowance; // 95 of 100
   const Instellingen({this.allowance = 95});
@@ -348,7 +366,7 @@ class Uitslag {
 /// kan per ronde de volgorde wijzigen en regels uitzetten.
 enum Beslissing { laatste3, laatste6, laatste9, laatsteHole, handicap }
 
-/// golfRondes/{rondeId}.
+/// golfGroepen/{groepId}/rondes/{rondeId}.
 class Ronde {
   final String id;
   final int datum; // ms sinds epoch
@@ -496,7 +514,7 @@ class Gestopt {
       Gestopt(naHole: _int(j['naHole']), inPot: j['inPot'] == true);
 }
 
-/// golfRondes/{rondeId}/scores/{lidId}.
+/// golfGroepen/{groepId}/rondes/{rondeId}/scores/{lidId}.
 class SpelerScores {
   final String lidId;
   final int flight;

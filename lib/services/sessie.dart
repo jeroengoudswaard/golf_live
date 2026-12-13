@@ -7,20 +7,46 @@ import '../models/models.dart';
 import 'repo.dart';
 import 'stand.dart';
 
-/// Ingelogde gebruiker: toegang, leden, banen, instellingen en rondes. Eén
-/// set listeners voor de hele app (klein: tientallen documenten).
+/// Ingelogde gebruiker: groepen, toegang, leden, banen, instellingen en
+/// rondes van de gekozen groep. Eén set listeners voor de hele app (klein:
+/// tientallen documenten).
+///
+/// Lid van één groep: die groep, zonder keuze. Lid van meer groepen: de
+/// laatst gebruikte groep van deze telefoon; wisselen kan in Meer.
 class Sessie extends ChangeNotifier {
-  Sessie(this.repo, String email, {this.googleNaam})
+  Sessie(this.repo, String email,
+      {this.googleNaam, this.laatsteGroep, this.onthoudGroep})
       : email = email.trim().toLowerCase();
 
   final GolfRepo repo;
   final String email;
   final String? googleNaam;
 
-  Toegang? toegang;
+  /// Laatst gebruikte groep op deze telefoon (wacht tot de instellingen
+  /// geladen zijn) en het bewaren daarvan.
+  final Future<String?> Function()? laatsteGroep;
+  final void Function(String groepId)? onthoudGroep;
+
+  /// Eén toegang per groep waarvan je lid bent, op groepsnaam gesorteerd.
+  List<Toegang> mijnGroepen = const [];
+  final Map<String, String> groepNamen = {};
+
+  /// De gekozen groep. Verandert alleen bij [kiesGroep]; de app begint dan
+  /// met een schone navigatiestapel.
+  final groepKeuze = ValueNotifier<String?>(null);
+  String? get groepId => groepKeuze.value;
+  String get groepNaam => groepNamen[groepId] ?? '';
+
+  Toegang? get toegang {
+    for (final t in mijnGroepen) {
+      if (t.groepId == groepId) return t;
+    }
+    return null;
+  }
+
   bool toegangGeladen = false;
 
-  /// De server zegt: dit adres heeft geen toegang (geen document, of de rules
+  /// De server zegt: dit adres heeft geen toegang (geen groep, of de rules
   /// weigeren het lezen). De app meldt dat en logt uit.
   bool geenToegang = false;
   List<Lid> leden = const [];
@@ -33,20 +59,16 @@ class Sessie extends ChangeNotifier {
   /// Laatste fout van een listener (bv. geen verbinding bij de eerste start).
   Object? fout;
 
-  final _subs = <StreamSubscription<dynamic>>[];
-  StreamSubscription<Toegang?>? _toegangSub;
-  bool _lidListeners = false;
+  final _groepSubs = <StreamSubscription<dynamic>>[];
+  final _naamSubs = <String, StreamSubscription<Groep?>>{};
+  StreamSubscription<List<Toegang>>? _toegangSub;
+  StreamSubscription<List<Baan>>? _banenSub;
+  bool _weg = false;
 
   void start() {
-    _toegangSub = repo.toegang(email).listen((t) {
-      toegang = t;
-      toegangGeladen = true;
-      geenToegang = t == null;
-      if (t != null) _startLid();
-      notifyListeners();
-    }, onError: (Object e) {
+    _toegangSub = repo.mijnGroepen(email).listen(_groepenBinnen, onError: (Object e) {
       if (e is FirebaseException && e.code == 'permission-denied') {
-        toegang = null;
+        mijnGroepen = const [];
         geenToegang = true;
         toegangGeladen = true;
         notifyListeners();
@@ -56,6 +78,66 @@ class Sessie extends ChangeNotifier {
     });
   }
 
+  Future<void> _groepenBinnen(List<Toegang> lijst) async {
+    mijnGroepen = lijst;
+    for (final t in lijst) {
+      _naamSubs[t.groepId] ??= repo.groep(t.groepId).listen((g) {
+        if (g != null) groepNamen[g.id] = g.naam;
+        _sorteer();
+        notifyListeners();
+      }, onError: (Object e) => debugPrint('Groep: $e'));
+    }
+    _sorteer();
+    if (lijst.isEmpty) {
+      geenToegang = true;
+      toegangGeladen = true;
+      notifyListeners();
+      return;
+    }
+    geenToegang = false;
+    final huidig = groepId;
+    if (huidig == null || !lijst.any((t) => t.groepId == huidig)) {
+      final voorkeur = await laatsteGroep?.call();
+      if (_weg) return;
+      final g = lijst.any((t) => t.groepId == voorkeur)
+          ? voorkeur!
+          : mijnGroepen.first.groepId;
+      // Intussen al gekozen (tweede snapshot)? Dan niet opnieuw.
+      if (groepId == null || !mijnGroepen.any((t) => t.groepId == groepId)) {
+        kiesGroep(g);
+        return;
+      }
+    }
+    toegangGeladen = true;
+    notifyListeners();
+  }
+
+  void _sorteer() {
+    mijnGroepen = [...mijnGroepen]..sort((a, b) => (groepNamen[a.groepId] ?? '')
+        .toLowerCase()
+        .compareTo((groepNamen[b.groepId] ?? '').toLowerCase()));
+  }
+
+  /// Naar een andere groep (of de eerste keer kiezen): alle gegevens van de
+  /// groep opnieuw laden.
+  void kiesGroep(String id) {
+    for (final s in _groepSubs) {
+      s.cancel();
+    }
+    _groepSubs.clear();
+    repo.groepId = id;
+    leden = const [];
+    instellingen = const Instellingen();
+    rondes = const [];
+    rondesGeladen = false;
+    toegangLijst = const [];
+    toegangGeladen = true;
+    onthoudGroep?.call(id);
+    _startGroep();
+    groepKeuze.value = id;
+    notifyListeners();
+  }
+
   void _fout(Object e) {
     debugPrint('Sessie: $e');
     fout = e;
@@ -63,16 +145,14 @@ class Sessie extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _startLid() {
-    if (_lidListeners) return;
-    _lidListeners = true;
-    _subs.addAll([
+  void _startGroep() {
+    _banenSub ??= repo.banen().listen((v) {
+      banen = v;
+      notifyListeners();
+    }, onError: _fout);
+    _groepSubs.addAll([
       repo.leden().listen((v) {
         leden = v;
-        notifyListeners();
-      }, onError: _fout),
-      repo.banen().listen((v) {
-        banen = v;
         notifyListeners();
       }, onError: _fout),
       repo.instellingen().listen((v) {
@@ -89,6 +169,34 @@ class Sessie extends ChangeNotifier {
         notifyListeners();
       }, onError: _fout),
     ]);
+  }
+
+  /// Nieuwe groep met jou als hoofdbeheerder en jouw gegevens als eerste lid;
+  /// daarna meteen naar die groep.
+  Future<void> maakGroep(String naam) async {
+    final van = groepId!;
+    final id = repo.nieuwId('golfGroepen');
+    final ik = lid;
+    final nieuwLid = Lid(
+      id: repo.nieuwId('leden'),
+      naam: ik?.naam ?? googleNaam ?? email.split('@').first,
+      handicapIndex: ik?.handicapIndex ?? 54,
+      geslacht: ik?.geslacht ?? 'm',
+      standaardTee: ik?.standaardTee ?? 'geel',
+    );
+    groepNamen[id] = naam;
+    await repo.maakGroep(Groep(id: id, naam: naam),
+        maker: email, vanGroep: van, lid: nieuwLid);
+    // De listener op mijnGroepen ziet de nieuwe groep; alvast wisselen kan
+    // pas als hij er is.
+    if (!mijnGroepen.any((t) => t.groepId == id)) {
+      mijnGroepen = [
+        ...mijnGroepen,
+        Toegang(email: email, lidId: nieuwLid.id, groepId: id, beheerder: true, hoofdbeheerder: true),
+      ];
+      _sorteer();
+    }
+    kiesGroep(id);
   }
 
   bool get isLid => toegang != null;
@@ -131,10 +239,13 @@ class Sessie extends ChangeNotifier {
 
   @override
   void dispose() {
+    _weg = true;
     _toegangSub?.cancel();
-    for (final s in _subs) {
+    _banenSub?.cancel();
+    for (final s in [..._groepSubs, ..._naamSubs.values]) {
       s.cancel();
     }
+    groepKeuze.dispose();
     super.dispose();
   }
 }

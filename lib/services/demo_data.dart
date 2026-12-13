@@ -13,7 +13,9 @@ import 'stand.dart';
 const kDemoEmail = 'jeroen@demo.golf';
 
 GeheugenRepo demoRepo() {
-  final repo = GeheugenRepo();
+  final repo = GeheugenRepo()..groepId = 'g1';
+  repo.groepenMap['g1'] = const Groep(id: 'g1', naam: 'Vrijdaggroep');
+  repo.groepenMap['g2'] = const Groep(id: 'g2', naam: 'Toernooi Ierland');
   final namen = [
     ('Jeroen', 18.4, 'm'), ('Mark', 14.2, 'm'), ('Peter', 24.0, 'm'),
     ('Kees', 27.5, 'm'), ('Bas', 9.8, 'm'), ('Tom', 21.3, 'm'),
@@ -27,7 +29,16 @@ GeheugenRepo demoRepo() {
         standaardTee: g == 'v' ? 'rood' : 'geel');
     final email = i == 0 ? kDemoEmail : '${n.toLowerCase()}@demo.golf';
     repo.toegangen[email] = Toegang(
-        email: email, lidId: id, beheerder: i == 0, hoofdbeheerder: i == 0);
+        email: email, lidId: id, groepId: 'g1', beheerder: i == 0, hoofdbeheerder: i == 0);
+  }
+  // Tweede groep (eenmalig toernooi): Jeroen plus drie anderen, geen rondes.
+  for (final (i, n, hi) in [(0, 'Jeroen', 18.4), (1, 'Willem', 11.0), (2, 'Joost', 20.5), (3, 'Fleur', 15.2)]) {
+    final id = 't$i';
+    repo.ledenIn('g2')[id] = Lid(id: id, naam: n, handicapIndex: hi,
+        geslacht: n == 'Fleur' ? 'v' : 'm', standaardTee: n == 'Fleur' ? 'rood' : 'geel');
+    final email = i == 0 ? kDemoEmail : '${n.toLowerCase()}@demo.golf';
+    repo.toegangIn('g2')[email] = Toegang(
+        email: email, lidId: id, groepId: 'g2', beheerder: i == 0, hoofdbeheerder: i == 0);
   }
 
   final lijst = jsonDecode(kBanenNlJson) as List;

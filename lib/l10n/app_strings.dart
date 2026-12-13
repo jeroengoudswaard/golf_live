@@ -356,6 +356,20 @@ class AppStrings {
   String get alleenMakerOfBeheerder => _t('Alleen de maker of een beheerder kan dit wijzigen.',
       'Only the creator or an admin can change this.');
   String get verschillendeTees => _t('Verschillende tees', 'Different tees');
+
+  // Groepen
+  String get groep => _t('Groep', 'Group');
+  String get groepKiezen => _t('Groep kiezen', 'Choose group');
+  String get nieuweGroep => _t('Nieuwe groep', 'New group');
+  String get nieuweGroepSub => _t('Bijvoorbeeld een toernooi met andere spelers',
+      'For example a tournament with other players');
+  String get nieuweGroepUitleg => _t(
+      'Jij wordt beheerder en voegt zelf de spelers toe. Je huidige groep blijft zoals hij is.',
+      'You become the admin and add the players yourself. Your current group stays as it is.');
+  String get groepsnaam => _t('Naam van de groep', 'Group name');
+  String get maken => _t('Maken', 'Create');
+  String groepGemaakt(String naam) => _t('$naam is gemaakt. Voeg spelers toe in Meer › Leden.',
+      '$naam has been created. Add players in More › Members.');
   String get tee => 'Tee';
   String teeNaam(String kleur, bool isHeren) => '$kleur · ${isHeren ? heren : dames}';
   String anderGeslacht(List<String> namen) => _t(

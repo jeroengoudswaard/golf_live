@@ -36,7 +36,11 @@ class StartScherm extends StatelessWidget {
                 return x != y ? x - y : b.datum.compareTo(a.datum);
               });
             final eerder = sessie.eerder;
-            final naam = sessie.lid?.naam ?? sessie.googleNaam ?? '';
+            final naam = [
+              sessie.lid?.naam ?? sessie.googleNaam ?? '',
+              // Lid van meer groepen: laat zien in welke je zit.
+              if (sessie.mijnGroepen.length > 1) sessie.groepNaam,
+            ].where((t) => t.isNotEmpty).join(' · ');
             return Begrensd(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

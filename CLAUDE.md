@@ -11,9 +11,11 @@ Werknaam "Golf Live", repo `golf_live`.
 - Talen: NL en EN (`l10n/app_strings.dart`, zoals Gym Tracker). Standaard de
   taal van de telefoon: Nederlands → NL, al het andere → EN. Kiesbaar in Meer
   (Telefoon / Nederlands / English). Geen losse teksten in widgets.
-- App-ikoon: `assets/app_icon.png` (1024×1024, familie van Strokes Gained:
-  scorekaart met tee op donkergroen). Icons maken zoals Strokes Gained
-  (`flutter_launcher_icons`, `web/icons` incl. maskable en apple-180).
+- App-ikoon: `assets/app_icon.png` (1024×1024, scorekaart met tee op
+  donkergroen, vierkant zonder eigen afgeronde hoeken). Maken uit een bron:
+  `tool/icoon_hoeken.py` (vult afgeronde hoeken met groen) en
+  `tool/icoon_maken.py` (Android-mipmaps, adaptive foreground met de tekening
+  op 66%, `web/icons` incl. maskable op 74% en apple-180, favicon).
 - Accent blauw: donker `#4DA3FF` → `#38BDF8`, licht `#1B66C9` (effen, witte tekst).
   Blauw is de hoofdkleur. Geen losse hexwaarden buiten het thema.
 - Kopband: hoofdschermen (Start, Invoer, Leaderboard, Meer) hebben bovenaan
@@ -39,18 +41,41 @@ Werknaam "Golf Live", repo `golf_live`.
 - Firestore offline persistence aan (ook web): invoer werkt zonder bereik en
   synct later.
 
+## Groepen
+Meerdere golfgroepen in één database; een groep ziet niets van een andere.
+- Lid van één groep: alleen die groep, nergens een keuze of groepsnaam.
+- Lid van meer groepen: de app opent de laatst gebruikte groep van die
+  telefoon (`golf_laatste_groep`), anders de eerste op naam. Wisselen alleen
+  in Meer (tegel met de groepsnaam, sheet "Groep kiezen"); de kopband van
+  Start toont dan "naam · groep".
+- Elk lid maakt in Meer > "Nieuwe groep" een groep (bv. een eenmalig toernooi)
+  en wordt daar hoofdbeheerder en eerste lid (eigen naam, HI, tee); daarna
+  voegt hij zelf de spelers toe. Zonder enige groep kan dat niet.
+- De beheerder wijzigt de naam in Meer > Beheer > "Naam van de groep".
+- De banenbibliotheek is gedeeld door alle groepen.
+
 ## Datamodel
-- `golfToegang/{email}`: `lidId`, `beheerder`, `hoofdbeheerder`. Bepaalt wie lid is.
-- `golfLeden/{lidId}`: naam, handicapIndex, geslacht, standaardTee.
+Per groep onder `golfGroepen/{groepId}` (`naam`, `maker`, `vanGroep`):
+- `…/toegang/{email}`: `email`, `lidId`, `beheerder`, `hoofdbeheerder`. Bepaalt
+  wie lid is. De app vindt je groepen met een collection group query op
+  `toegang` met `email` = jouw adres.
+- `…/leden/{lidId}`: naam, handicapIndex, geslacht, standaardTee.
+- `…/instellingen/groep`: `allowance` (95 of 100), alleen de beheerder wijzigt.
+- `…/rondes/{rondeId}` en `…/rondes/{rondeId}/scores/{lidId}`: zie hieronder.
+
+Gedeeld:
 - `golfBanen/{baanId}`: naam, `holes[18]{nr, par, si, parDames?, siDames?}`,
-  `tees[]{kleur, heren, cr, sr, par, voor9{cr,sr,par}?, achter9{cr,sr,par}?}`.
-- `golfInstellingen/groep`: `allowance` (95 of 100), alleen de beheerder wijzigt.
-- `golfRondes/{rondeId}`: datum, `maker` (e-mail), baan-snapshot, holes (`voor9|achter9|18`),
+  `tees[]{kleur, heren, cr, sr, par, voor9{cr,sr,par}?, achter9{cr,sr,par}?}`,
+  `groep` (namens welke groep het laatst bewaard; de rules eisen dat je daar
+  beheerder bent).
+
+Ronde en scores:
+- `rondes/{rondeId}`: datum, `maker` (e-mail), baan-snapshot, holes (`voor9|achter9|18`),
   vorm (`stableford|strokeplay`), allowance, `maxScore` (`whs|geen`), `inleg` (in centen), status (`open|klaar`), `wieBetaalt` (standaard true),
   `uitslag{winnaars, gesloten}` (bij afsluiten; de startpagina leest geen scores),
   `beslissers[]` (volgorde gelijke stand),
   `spelers{lidId: naam, hi, tee, cr, sr, par, ph, flight}`, flights.
-- `golfRondes/{rondeId}/scores/{lidId}`: flight, `flightEmails[]`,
+- `rondes/{rondeId}/scores/{lidId}`: flight, `flightEmails[]`,
   `gestopt{naHole, inPot}?`, `holes{"1": 5}` (in
   pure strokeplay ontbreekt een niet-uitgespeelde hole). Schrijf per hole met een veld-update, niet het hele document.
 
@@ -78,13 +103,15 @@ van de tee (anders waarschuwing). SI altijd handmatig, nooit schatten.
 - Alleen een bevestigd adres telt als ingelogd. Onbevestigd na inloggen met
   wachtwoord: bevestigingsmail en uitloggen.
 - Adressen altijd `trim().toLowerCase()` (app) en `.lower()` (rules).
-- Toegang = een `golfToegang/{email}`-document; de beheerder vult het adres
-  in bij het lid. Geen aanvragen. Onbekend adres: melding "Vraag de
+- Toegang = een `golfGroepen/{groep}/toegang/{email}`-document; de beheerder
+  vult het adres in bij het lid. Geen aanvragen. Onbekend adres: melding "Vraag de
   beheerder" op het inlogscherm en uitloggen.
 - Firebase-fouten worden vaste teksten (`services/auth_fouten.dart`, getest);
   onbekend account en verkeerd wachtwoord geven dezelfde melding.
-- Rules: elke golf-regel eist `email_verified` én een `golfToegang`-document
-  (`golfLid()`), ook het lezen van je eigen toegang. De gedeelde regel
+- Rules: elke golf-regel eist `email_verified` én een toegang-document in
+  díe groep (`golfLidVan(g)`). Uitzonderingen: je eigen toegang zoeken (alleen
+  met filter op je eigen adres) en de banen lezen (elk bevestigd account;
+  openbare baangegevens, de rules zien bij lezen niet uit welke groep je komt). De gedeelde regel
   `users/{uid}` (Strokes Gained, Gym Tracker; alleen Google) eist sinds dit ook
   `email_verified`; `tool/rules_samenvoegen.js` zet dat erin.
 
@@ -103,12 +130,13 @@ van de tee (anders waarschuwing). SI altijd handmatig, nooit schatten.
 - Leden- en banenbibliotheek: alleen beheerder. Uitzondering: elk lid wijzigt
   zijn eigen `handicapIndex` (Meer > "Mijn handicap", niets anders). Telt vanaf
   de volgende ronde; lopende en oude rondes hebben de HI al gekopieerd.
-- Jeroen is hoofdbeheerder (`hoofdbeheerder: true`). Alleen de hoofdbeheerder
-  maakt anderen (tijdelijk) beheerder of haalt dat weg; niemand wijzigt zijn
-  eigen toegangsdocument, dus niemand geeft zichzelf rechten. Een beheerder kan
-  geen beheerder of hoofdbeheerder verwijderen. Eerste instelling via de
-  Firebase-console: `golfToegang/{e-mail}` = `{lidId, beheerder: true,
-  hoofdbeheerder: true}` plus `golfLeden/{lidId}`.
+- Elke groep heeft een hoofdbeheerder (`hoofdbeheerder: true`): wie hem
+  maakte; bij de oorspronkelijke groep Jeroen. Alleen die maakt anderen
+  (tijdelijk) beheerder of haalt dat weg; niemand wijzigt zijn eigen
+  toegangsdocument, dus niemand geeft zichzelf rechten. Een beheerder kan geen
+  beheerder of hoofdbeheerder verwijderen. Rechten gelden alleen in die groep.
+- Groep maken: elk lid van een bestaande groep (`vanGroep`), in één batch met
+  de eigen toegang (hoofdbeheerder) en het eigen lid. Verwijderen kan niet.
 - De app opent de lopende ronde: meespeler → invoer van eigen flight;
   anders → leaderboard, alleen lezen.
 
@@ -272,8 +300,9 @@ Ontwerpregel: niets tonen zonder functie op dat moment, elk gegeven één keer,
    "Ronde afsluiten" met "Daarna kan niemand meer scores wijzigen." Daarna
    "Eindstand".
 9. Meer: taal, thema, "Deze ronde" (Wie betaalt wie, vanuit een ronde),
-   "Verschillende tees", "Mijn handicap", account; voor de beheerder: playing
-   handicap (95/100%), leden en banen. Beheerder aan/uit bij een
+   Groep (wisselen bij meer groepen, "Nieuwe groep"), "Verschillende tees",
+   "Mijn handicap", account; voor de beheerder: playing handicap (95/100%),
+   naam van de groep, leden en banen. Beheerder aan/uit bij een
    lid alleen voor de hoofdbeheerder.
 10. Holes invullen (beheerder): 1–9 / 10–18, per hole par (3/4/5) en SI.
     Par en SI gelden voor heren én dames. Alleen als de schakelaar "Dames
@@ -313,6 +342,12 @@ Meer > "Verschillende tees", per telefoon, standaard uit.
   uit `firestore_golf.rules` erin (tussen de markers) en schrijft
   `build/firestore.rules`; met `--publiceer` wordt het geheel gepubliceerd.
 - `node tool/rules_test.js`: regeltests tegen de emulator.
+- `node tool/groepen_overzetten.js --naam "…" [--schrijf] [--emulator]`:
+  zet de gegevens van vóór de groepen (golfToegang, golfLeden,
+  golfInstellingen, golfRondes op het hoogste niveau) over naar één groep en
+  stempelt de banen. Zonder `--schrijf` alleen tellen. De oude documenten
+  blijven staan; het oude rules-blok (gemarkeerd OUD) ook, tot iedereen de
+  nieuwe app heeft. Daarna beide opruimen.
 - `node tool/genereer_banen.js ../strokes_gained`: maakt `lib/data/banen_nl.dart`.
   Banen die daar ontbreken: `node tool/importeer_golfevent.js <golfevent_nl_banen.json> <naam>`
   (export van golfevent.app, staat in Google Drive onder Golf/StrokesGained) zet

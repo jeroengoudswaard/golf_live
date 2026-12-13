@@ -15,8 +15,24 @@ class ScoresStand {
 /// Alle opslag. Eén Firestore-implementatie en één in het geheugen (tests en
 /// demo). Schrijfacties wachten NIET op de server: Firestore zet ze lokaal
 /// klaar en de listeners tonen ze meteen, ook zonder bereik.
+///
+/// Alles behalve de banen hoort bij één groep: [groepId] kiest welke. De
+/// sessie zet hem voordat er iets van een groep gelezen wordt.
 abstract class GolfRepo {
-  Stream<Toegang?> toegang(String email);
+  /// De groep waar leden, toegang, instellingen en rondes bij horen.
+  String groepId = '';
+
+  /// Alle groepen waarvan [email] lid is (één toegang per groep).
+  Stream<List<Toegang>> mijnGroepen(String email);
+  Stream<Groep?> groep(String id);
+
+  /// Nieuwe groep: groepsdocument, jouw toegang (hoofdbeheerder) en jouw
+  /// lid in één keer. [vanGroep] is een groep waar je al lid van bent: alleen
+  /// leden maken groepen (ook in de rules afgedwongen).
+  Future<void> maakGroep(Groep g,
+      {required String maker, required String vanGroep, required Lid lid});
+  Future<void> hernoemGroep(String id, String naam);
+
   Stream<List<Toegang>> alleToegang();
   Stream<List<Lid>> leden();
   Stream<List<Baan>> banen();

@@ -29,6 +29,7 @@ class GolfLiveApp extends StatefulWidget {
 
 class _GolfLiveAppState extends State<GolfLiveApp> with WidgetsBindingObserver {
   final AppConfig _config = AppConfig();
+  late final Future<void> _configGeladen;
   Sessie? _sessie;
   bool _authBekend = false;
   StreamSubscription<User?>? _authSub;
@@ -40,7 +41,7 @@ class _GolfLiveAppState extends State<GolfLiveApp> with WidgetsBindingObserver {
     final pd = WidgetsBinding.instance.platformDispatcher;
     _config.zetSysteemHelderheid(pd.platformBrightness);
     _config.zetSysteemTaal(pd.locales);
-    _config.laad();
+    _configGeladen = _config.laad();
     FirestoreRepo.opFout = _toonFout;
     if (widget.demoEmail != null) {
       _zetGebruiker(widget.demoEmail, 'Jeroen');
@@ -60,7 +61,14 @@ class _GolfLiveAppState extends State<GolfLiveApp> with WidgetsBindingObserver {
     _sessie?.dispose();
     _sessie = email == null
         ? null
-        : (Sessie(widget.repo, email, googleNaam: naam)..start());
+        : (Sessie(widget.repo, email,
+            googleNaam: naam,
+            laatsteGroep: () async {
+              await _configGeladen;
+              return _config.laatsteGroep;
+            },
+            onthoudGroep: _config.setLaatsteGroep)
+          ..start());
   }
 
   void _toonFout(Object e) {
@@ -94,13 +102,13 @@ class _GolfLiveAppState extends State<GolfLiveApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _config,
+      listenable: Listenable.merge([_config, ?_sessie?.groepKeuze]),
       builder: (context, _) {
         final d = _config.isDonker;
         final sessie = _sessie;
         return MaterialApp(
-          // Nieuwe gebruiker = schone navigatiestapel.
-          key: ValueKey(sessie?.email),
+          // Nieuwe gebruiker of andere groep = schone navigatiestapel.
+          key: ValueKey('${sessie?.email}/${sessie?.groepId}'),
           title: 'Golf Live',
           debugShowCheckedModeBanner: false,
           theme: bouwThema(d),

@@ -42,7 +42,7 @@ class MeerScherm extends StatelessWidget {
         );
 
     final inhoud = ListenableBuilder(
-      listenable: sessie,
+      listenable: Listenable.merge([sessie, cfg]),
       builder: (context, _) {
         final lid = sessie.lid;
         return ListView(

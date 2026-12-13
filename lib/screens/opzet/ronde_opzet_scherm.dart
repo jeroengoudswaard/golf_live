@@ -64,10 +64,10 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
     final d = context.donker;
     final sessie = context.sessie;
     final cfg = context.config;
-    o.verschillendeTees = cfg.verschillendeTees || o.teesVastAan;
     return ListenableBuilder(
       listenable: Listenable.merge([sessie, cfg]),
       builder: (context, _) {
+        o.verschillendeTees = cfg.verschillendeTees || o.teesVastAan;
         final baan = sessie.baanVan(o.baanId);
         if (baan != null && !o.verschillendeTees) {
           if (o.eenTee == null || !teeBestaat(baan, o.eenTee!)) {

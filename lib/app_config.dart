@@ -14,6 +14,7 @@ class AppConfig extends ChangeNotifier {
   TaalKeuze _taal = TaalKeuze.telefoon;
   bool _verschillendeTees = false;
   String? _laatsteGroep;
+  String? _laatsteBaan;
   Set<String> _betalenGezien = {};
   Brightness _systeemHelderheid = Brightness.dark;
   String _systeemTaal = 'nl';
@@ -24,6 +25,10 @@ class AppConfig extends ChangeNotifier {
 
   /// De groep die deze telefoon het laatst gebruikte (lid van meer groepen).
   String? get laatsteGroep => _laatsteGroep;
+
+  /// De baan van de laatste ronde die op deze telefoon is gestart: standaard
+  /// voor een nieuwe ronde als de groep nog geen rondes heeft.
+  String? get laatsteBaan => _laatsteBaan;
 
   bool get isDonker => switch (_modus) {
         AppModus.donker => true,
@@ -64,6 +69,7 @@ class AppConfig extends ChangeNotifier {
           orElse: () => TaalKeuze.telefoon);
       _verschillendeTees = p.getBool('golf_verschillende_tees') ?? false;
       _laatsteGroep = p.getString('golf_laatste_groep');
+      _laatsteBaan = p.getString('golf_laatste_baan');
       _betalenGezien = (p.getStringList('golf_betalen_gezien') ?? []).toSet();
     } catch (e) {
       debugPrint('AppConfig.laad: $e');
@@ -101,6 +107,12 @@ class AppConfig extends ChangeNotifier {
     if (_laatsteGroep == id) return;
     _laatsteGroep = id;
     await _bewaar((p) => p.setString('golf_laatste_groep', id));
+  }
+
+  Future<void> setLaatsteBaan(String id) async {
+    if (_laatsteBaan == id) return;
+    _laatsteBaan = id;
+    await _bewaar((p) => p.setString('golf_laatste_baan', id));
   }
 
   bool betalenGezien(String rondeId) => _betalenGezien.contains(rondeId);

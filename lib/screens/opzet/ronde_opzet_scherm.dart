@@ -32,9 +32,11 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
     if (_init) return;
     _init = true;
     final sessie = context.sessie;
-    // Standaard de baan van de vorige ronde.
+    // Standaard de baan van de vorige ronde in de groep; zonder rondes de
+    // baan van de laatste ronde die op deze telefoon is gestart.
     final vorige = sessie.rondes.isEmpty ? null : sessie.rondes.first.baanId;
     o.baanId ??= sessie.baanVan(vorige)?.id ??
+        sessie.baanVan(context.config.laatsteBaan)?.id ??
         (sessie.banen.isEmpty ? null : sessie.banen.first.id);
   }
 
@@ -466,6 +468,7 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
   Future<void> _start(BuildContext context, Baan baan) async {
     final sessie = context.sessie;
     setState(() => _bezig = true);
+    context.config.setLaatsteBaan(baan.id);
     final id = sessie.repo.nieuwId('golfRondes');
     final (ronde, scores) = bouwRonde(
       id: id,

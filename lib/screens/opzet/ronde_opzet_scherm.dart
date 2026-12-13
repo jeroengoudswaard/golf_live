@@ -263,13 +263,14 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
   }
 
   String _phSamenvatting(Baan baan) {
-    final delen = <String>[];
-    for (final l in _leden.take(4)) {
-      final sp = bouwSpeler(l, baan, o, _allowance, flight: 1);
-      delen.add('${l.naam.split(' ').first} ${sp.ph}');
-    }
-    if (_leden.length > 4) delen.add('…');
-    return delen.join(' · ');
+    final phs = [
+      for (final l in _leden) bouwSpeler(l, baan, o, _allowance, flight: 1).ph
+    ]..sort();
+    if (phs.isEmpty) return '';
+    if (phs.length == 1) return '${_leden.first.naam} · PH ${phs.first}';
+    final bereik =
+        phs.first == phs.last ? '${phs.first}' : '${phs.first}–${phs.last}';
+    return '${context.s.nSpelers(phs.length)} · PH $bereik';
   }
 
   Future<void> _kiesBaan(BuildContext context) async {

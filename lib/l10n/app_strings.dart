@@ -90,7 +90,6 @@ class AppStrings {
       'Your account is linked to a member that no longer exists. Ask the admin.');
 
   // ── Start ─────────────────────────────────────────────────────────────────
-  String hoi(String naam) => _t('Hoi $naam', 'Hi $naam');
   String get nuBezig => _t('Nu bezig', 'In progress');
   String get scoreInvoeren => _t('Score invoeren', 'Enter scores');
   String get bekijkLeaderboard => _t('Bekijk leaderboard', 'View leaderboard');

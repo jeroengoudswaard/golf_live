@@ -44,7 +44,7 @@ class StartScherm extends StatelessWidget {
                   KopBand(
                     child: Kop(
                       titel: s.appNaam,
-                      sub: naam.isEmpty ? null : Text(s.hoi(naam.split(' ').first)),
+                      sub: naam.isEmpty ? null : Text(naam),
                       rechts: IcoonKnop(
                         icoon: Icons.settings_outlined,
                         label: s.instellingen,

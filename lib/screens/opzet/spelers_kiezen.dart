@@ -72,15 +72,28 @@ class _SpelersKiezenSchermState extends State<SpelersKiezenScherm> {
                         itemBuilder: (context, i) {
                           final l = leden[i];
                           final aan = _opzet.spelers.contains(l.id);
+                          final hi = l.handicapIndex < 0
+                              ? '+${(-l.handicapIndex).toStringAsFixed(1)}'
+                              : l.handicapIndex.toStringAsFixed(1);
+                          // Eén regel per speler: naam met de HI erachter.
                           return CheckboxListTile(
                             value: aan,
-                            title: Text(l.naam,
-                                style: TextStyle(
-                                    color: AppKleuren.tekst(d),
-                                    fontWeight: FontWeight.w600)),
-                            subtitle: Text(
-                                'HI ${l.handicapIndex < 0 ? '+${(-l.handicapIndex).toStringAsFixed(1)}' : l.handicapIndex.toStringAsFixed(1)}',
-                                style: TextStyle(color: AppKleuren.tekstMos(d))),
+                            dense: true,
+                            visualDensity: const VisualDensity(vertical: -3),
+                            title: Text.rich(TextSpan(children: [
+                              TextSpan(
+                                  text: l.naam,
+                                  style: TextStyle(
+                                      color: AppKleuren.tekst(d),
+                                      fontSize: AppMaten.fsGroot,
+                                      fontWeight: FontWeight.w600)),
+                              TextSpan(
+                                  text: '   HI $hi',
+                                  style: TextStyle(
+                                      color: AppKleuren.tekstMos(d),
+                                      fontSize: AppMaten.fsBasis,
+                                      fontWeight: FontWeight.w400)),
+                            ])),
                             onChanged: (v) => setState(() {
                               if (v == true) {
                                 _opzet.spelers.add(l.id);

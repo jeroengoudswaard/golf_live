@@ -208,16 +208,17 @@ voorlopig; definitief als alle scores binnen zijn en de ronde is afgesloten.
 Ontwerpregel: niets tonen zonder functie op dat moment, elk gegeven één keer,
 één hoofdactie per scherm, geen uitlegzinnen waar het beeld genoeg is.
 
-1. Start: "Nu bezig" (baan, vorm, spelers, hole van jouw flight) met de hoofdknop
+1. Start: in de kopband de naam van het lid (geen "Hoi"). "Nu bezig" (baan, vorm, spelers, hole van jouw flight) met de hoofdknop
    "Score invoeren" (toeschouwer: "Bekijk leaderboard"; geen lopende ronde:
    kaart weg en "Nieuwe ronde" is de hoofdknop), eerdere rondes met winnaar,
    "Nieuwe ronde" en een tandwiel naar Meer.
-2. Spelers kiezen uit de ledenlijst.
+2. Spelers kiezen uit de ledenlijst (compacte rijen: naam met HI erachter).
 3. Flights: begint random, slepen om te wisselen, één knop "Husselen".
    Max 4, verdeling zo gelijk mogelijk. Geen starttijden.
 4. Ronde: baan, holes, vorm (bij strokeplay ook maximum: WHS of geen), tee,
    de regel "Tees en playing handicaps", inleg (− / +) met pot en prijzen.
-   Sheet "Tees": alle spelers met tee en PH. Zie Tees.
+   De tegel toont kort "n spelers · PH min–max"; de sheet "Tees" toont alle
+   spelers met tee en PH. Zie Tees.
 5. Invoer: holebalk, spelers van de flight met stipjes voor de handicapslagen op
    deze hole en achter de naam hun +/− tot nu toe (zoals het leaderboard, pas
    na de eerste hole), eigen cijferpad (zie Maximumscore en invoer).
@@ -286,6 +287,16 @@ Meer > "Verschillende tees", per telefoon, standaard uit.
 - `node tool/rules_test.js`: regeltests tegen de emulator.
 - `node tool/genereer_banen.js ../strokes_gained`: maakt `lib/data/banen_nl.dart`.
 - Android: package `nl.goudswaard.golf_live`, `google-services.json` aanwezig.
+  Release-ondertekening met de sleutel van Gym Tracker via `android/key.properties`
+  (nooit committen); de SHA-1 staat in de Firebase Android-app.
+- GitHub (openbaar, alleen de eigenaar schrijft): `ci.yml` (analyze, test,
+  web- en APK-build) en `release.yml` (bij een tag `v*`: release `golf-live`
+  in de site-repo met `golf-live-web.zip` en `golf-live.apk`). Nodig: secrets
+  `SITE_REPO_TOKEN`, `ANDROID_KEYSTORE_BASE64/PASSWORD/KEY_ALIAS/KEY_PASSWORD`,
+  variabele `BUILD_APK=true`.
+- Website: jeroengoudswaard.github.io/golf-live/ (onder het kopje Golf), de
+  web-app op `/golf-live/app/` (`--base-href /golf-live/app/`; in Git Bash met
+  `MSYS_NO_PATHCONV=1`).
 
 ## Bouwvolgorde
 1. Project, thema, scoring.dart + tests.

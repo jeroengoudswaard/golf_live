@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "1005673927948-u5qdcsq2ch0i9e3t6knpu56ec0d212cl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "nl.goudswaard.golf_live",
+            "certificate_hash": "f2b89545f3794cbf2acd80456961d2dfcf33e5d5"
+          }
+        },
+        {
           "client_id": "1005673927948-vtedj0kkclgkj0vg30botjtnfje21jq2.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

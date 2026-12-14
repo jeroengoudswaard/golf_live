@@ -156,6 +156,7 @@ class AppStrings {
         HolesKeuze.achter9 => _t('Achter 9', 'Back 9'),
       };
   String get holes => 'Holes';
+  String get holeKop => 'Hole';
   String get spelvorm => _t('Spelvorm', 'Format');
   String get maximum => _t('Maximum', 'Maximum');
   String get whsMaximum => _t('WHS-maximum', 'WHS maximum');
@@ -231,7 +232,6 @@ class AppStrings {
   // ── Invoer ────────────────────────────────────────────────────────────────
   String hole(int n) => 'Hole $n';
   String parSi(int par, int si) => 'Par $par · SI $si';
-  String get live => 'Live';
   String get offline => 'Offline';
   String get versturen => _t('Versturen…', 'Sending…');
   String get gestopt => _t('Gestopt', 'Stopped');

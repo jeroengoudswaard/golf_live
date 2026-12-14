@@ -37,7 +37,7 @@ class _Scorekaart extends StatelessWidget {
         final magStoppen = r.open &&
             (sessie.magBeheren(r) || live.mijnFlight == sp.flight && live.mijnFlight != null);
 
-        final kolommen = [s.holes, s.par, s.si, s.score, if (stableford) s.punten];
+        final kolommen = [s.holeKop, s.par, s.si, s.score, if (stableford) s.punten];
         TextStyle kopStijl() => TextStyle(color: AppKleuren.tekstZacht(d));
 
         Widget rij(List<Widget> cellen, {bool totaal = false}) => Container(
@@ -144,12 +144,13 @@ class _Scorekaart extends StatelessWidget {
             ),
             if (magStoppen) ...[
               const SizedBox(height: 12),
+              // Uitzondering, dus geen grote knop: een tekstlink.
               if (sc?.gestopt == null)
-                SecondaryButton(
-                    donker: d,
-                    breed: true,
-                    tekst: s.spelerStopt,
-                    onPressed: () => toonStoppen(context, live, sp))
+                Center(
+                  child: TextButton(
+                      onPressed: () => toonStoppen(context, live, sp),
+                      child: Text(s.spelerStopt)),
+                )
               else
                 Row(children: [
                   Expanded(

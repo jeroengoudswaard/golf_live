@@ -235,13 +235,14 @@ class _InvoerSchermState extends State<InvoerScherm> {
     final flightTekst = s.flight(flight);
     final kanWisselen = live.mijnFlight == null && r.flights.length > 1;
 
-    // Status als pilletje op de kopband: gekleurde stip, witte tekst.
+    // Status als pilletje op de kopband: gekleurde stip, witte tekst. Alleen
+    // als er iets aan de hand is (offline, versturen); live is normaal.
     final (Color stip, String label) = _toonWachtend
         ? (AppKleuren.waarschuwing(true), s.versturen)
-        : live.scoresStand.vanCache
-            ? (AppKleuren.zilver, s.offline)
-            : (AppKleuren.succes(true), s.live);
-    final status = Container(
+        : (AppKleuren.zilver, s.offline);
+    final status = !_toonWachtend && !live.scoresStand.vanCache
+        ? null
+        : Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
           color: AppKleuren.opKopVlak, borderRadius: BorderRadius.circular(20)),
@@ -287,7 +288,6 @@ class _InvoerSchermState extends State<InvoerScherm> {
             )
           else
             Text(flightTekst),
-          Text(' · ${s.vorm(r.vorm)}'),
         ],
       ),
       rechts: status,
@@ -372,13 +372,10 @@ class _InvoerSchermState extends State<InvoerScherm> {
                 button: true,
                 label: s.scorekaartVan(sp.naam),
                 excludeSemantics: true,
-                child: SizedBox(
-                  height: 48,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text.rich(TextSpan(children: [
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  alignment: Alignment.centerLeft,
+                  child: Text.rich(TextSpan(children: [
                         TextSpan(
                             text: sp.naam,
                             style: TextStyle(
@@ -387,6 +384,15 @@ class _InvoerSchermState extends State<InvoerScherm> {
                                     : AppKleuren.tekstMos(d),
                                 fontSize: AppMaten.fsGroot,
                                 fontWeight: FontWeight.w700)),
+                        // Stipjes voor de handicapslagen naast de naam.
+                        if ((sh.slagen[hole] ?? 0) != 0)
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 6),
+                              child: SlagStipjes(sh.slagen[hole]!),
+                            ),
+                          ),
                         if (tp != null)
                           TextSpan(
                               text: '  $tp',
@@ -400,10 +406,6 @@ class _InvoerSchermState extends State<InvoerScherm> {
                             text: '  ›',
                             style: TextStyle(color: AppKleuren.tekstMos(d))),
                       ])),
-                      const SizedBox(height: 6),
-                      SlagStipjes(sh.slagen[hole] ?? 0),
-                    ],
-                  ),
                 ),
               ),
             ),

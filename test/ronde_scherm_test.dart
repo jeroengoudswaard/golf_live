@@ -59,4 +59,28 @@ void main() {
     expect(find.text('E'), findsNothing);
     expect(find.text('b'), findsOneWidget);
   });
+
+  testWidgets('invoer: rustige kop; scorekaart met "Hole" en tekstlink',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final repo = widgetRepo();
+    repo.rondesMap['r1'] = widgetRonde();
+    repo.scoresMap['r1'] = {};
+    await startApp(tester, repo, (_) => const RondeScherm(rondeId: 'r1'));
+    await tester.tap(find.text('START'));
+    await frames(tester);
+
+    // Geen "Live" en geen spelvorm in de kop (alleen als er iets mis is).
+    expect(find.text('Live').hitTestable(), findsNothing);
+    expect(find.text('Offline').hitTestable(), findsNothing);
+    expect(find.textContaining('Stableford').hitTestable(), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Scorekaart van a').first);
+    await frames(tester);
+    expect(find.text('Hole'), findsOneWidget);
+    expect(find.text('Holes'), findsNothing);
+    expect(find.widgetWithText(TextButton, 'Speler stopt'), findsOneWidget);
+  });
 }

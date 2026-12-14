@@ -306,8 +306,9 @@ Ontwerpregel: niets tonen zonder functie op dat moment, elk gegeven één keer,
    lijn; de rest scrolt. De tegel toont kort "Geel · Heren · PH 8–24" (één
    tee) of "n spelers · PH min–max"; de sheet toont bij één tee bovenaan die
    tee (tik = andere kiezen) en alle spelers met tee en PH. Zie Tees.
-5. Invoer: holebalk, spelers van de flight met stipjes voor de handicapslagen op
-   deze hole en achter de naam hun +/− tot nu toe (zoals het leaderboard, pas
+5. Invoer: kop "Hole n" met par · SI · flight (geen spelvorm), holebalk,
+   spelers van de flight met naast de naam de stipjes voor de handicapslagen
+   op deze hole en hun +/− tot nu toe (zoals het leaderboard, pas
    na de eerste hole), eigen cijferpad (zie Maximumscore en invoer).
    Cijferpad in drie gecentreerde rijen rond de par van de hole (voor die
    speler): 1 t/m eagle · birdie, par, bogey, dubbel · de rest plus `–` (of
@@ -317,8 +318,9 @@ Ontwerpregel: niets tonen zonder functie op dat moment, elk gegeven één keer,
    volgende hole. Geen uitlegtekst en geen "max 7": de rode rand is genoeg.
 6. Scorekaart (bottom sheet). Openen: tik op de naam (invoer) of op de
    spelerregel (leaderboard), ook voor toeschouwers. Sluiten: ✕, omlaag vegen of
-   ernaast tikken. Inhoud: hole, par met stipjes voor de handicapslagen, SI,
-   score, punten (bij stableford). Totalen verschijnen pas als ze iets zeggen:
+   ernaast tikken. Inhoud (kolom "Hole"): hole, par met stipjes voor de
+   handicapslagen, SI, score, punten (bij stableford). "Speler stopt" is een
+   tekstlink onderaan, geen grote knop. Totalen verschijnen pas als ze iets zeggen:
    alleen "Uit" tot en met hole 9, daarna ook "In" en "Totaal".
    Scoretekens volgens bruto score t.o.v. par (niet netto): birdie 1 cirkel,
    eagle of beter 2 cirkels, par niets, bogey 1 vierkant, dubbel bogey of
@@ -368,7 +370,8 @@ Meer > "Verschillende tees", per telefoon, standaard uit.
 - Elke speler een eigen scoredocument met veld-updates per hole: geen
   schrijfconflicten, ook offline.
 - Shotgun-start: de huidige hole van een flight wordt cyclisch bepaald.
-- Status in de invoer: Live / Offline / "Versturen…" (pas na 1,5 s wachten).
+- Status in de invoer alleen als er iets aan de hand is: Offline / "Versturen…"
+  (pas na 1,5 s wachten). Live is normaal en wordt niet getoond.
 - Maker of beheerder die niet meespeelt kiest in de invoer een flight.
 - Lang drukken op een scorevak wist de score.
 
@@ -465,11 +468,11 @@ dit voor: werk die tekst dan bij. Vink af wat klaar is.
   als vorige keer".
 
 ### Invoeren en scorekaart
-- [ ] Het stipje voor een extra slag naast de naam, niet eronder.
-- [ ] "Stableford" uit de kop. "Live" alleen tonen als er iets aan de hand is
+- [x] Het stipje voor een extra slag naast de naam, niet eronder.
+- [x] "Stableford" uit de kop. "Live" alleen tonen als er iets aan de hand is
   (offline, versturen).
-- [ ] "Speler stopt" als tekstlink in plaats van een grote knop.
-- [ ] Kolomkop "Holes" wordt "Hole".
+- [x] "Speler stopt" als tekstlink in plaats van een grote knop.
+- [x] Kolomkop "Holes" wordt "Hole".
 
 ### Eindstand en betalen
 - [ ] Kop van de eindstand met baan en datum: "Eindstand · Leeuwenbergh · 14 dec".

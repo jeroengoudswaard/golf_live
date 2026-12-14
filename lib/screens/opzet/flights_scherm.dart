@@ -64,16 +64,16 @@ class _FlightsSchermState extends State<FlightsScherm> {
           color: zwevend ? AppKleuren.accentVlak(d) : AppKleuren.kaart2(d),
           borderRadius: BorderRadius.circular(AppMaten.radiusMiddel),
           elevation: zwevend ? 6 : 0,
+          // Naam nooit afkappen: zo nodig over twee regels.
           child: Container(
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             alignment: Alignment.centerLeft,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
+            child: Row(children: [
               Icon(Icons.drag_indicator, size: 18, color: AppKleuren.tekstMos(d)),
               const SizedBox(width: 6),
-              Flexible(
+              Expanded(
                 child: Text(naam(id),
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: AppKleuren.tekst(d), fontWeight: FontWeight.w600)),
               ),
@@ -98,15 +98,15 @@ class _FlightsSchermState extends State<FlightsScherm> {
                     donker: d,
                     padding: const EdgeInsets.all(8),
                     randKleur: kandidaat.isNotEmpty ? AppKleuren.accent(d) : null,
+                    // Spelers onder elkaar in één kolom.
                     child: LayoutBuilder(builder: (context, c) {
-                      final breedte = (c.maxWidth - 8) / 2;
-                      return Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                      final breedte = c.maxWidth;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final id in o.flights[f])
-                            SizedBox(
-                              width: breedte,
+                          for (final (i, id) in o.flights[f].indexed)
+                            Padding(
+                              padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
                               child: DragTarget<String>(
                                 onWillAcceptWithDetails: (det) => det.data != id,
                                 onAcceptWithDetails: (det) => _wissel(det.data, id),

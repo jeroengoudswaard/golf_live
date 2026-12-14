@@ -146,6 +146,7 @@ class AppStrings {
   String get flights => 'Flights';
   String flight(int n) => 'Flight $n';
   String get husselen => _t('Husselen', 'Shuffle');
+  String get zelfdeAlsVorige => _t('Zelfde als vorige keer', 'Same as last time');
   String get ronde => _t('Ronde', 'Round');
   String get baan => _t('Baan', 'Course');
   String get kiesBaan => _t('Kies een baan', 'Choose a course');
@@ -380,7 +381,12 @@ class AppStrings {
   String groepGemaakt(String naam) => _t('$naam is gemaakt. Voeg spelers toe in Meer › Leden.',
       '$naam has been created. Add players in More › Members.');
   String get tee => 'Tee';
-  String teeNaam(String kleur, bool isHeren) => '$kleur · ${isHeren ? heren : dames}';
+  String teeNaam(String kleur, bool isHeren) =>
+      '${kleurNaam(kleur)} · ${isHeren ? heren : dames}';
+
+  /// Teekleur met hoofdletter: "geel" → "Geel".
+  String kleurNaam(String kleur) =>
+      kleur.isEmpty ? kleur : kleur[0].toUpperCase() + kleur.substring(1);
   String anderGeslacht(List<String> namen) => _t(
       '${lijstNamen(namen)} ${namen.length == 1 ? 'speelt' : 'spelen'} normaal van een andere tee (heren/dames). Verschillende tees aanzetten?',
       '${lijstNamen(namen)} normally ${namen.length == 1 ? 'plays' : 'play'} from other tees (men/women). Turn on different tees?');

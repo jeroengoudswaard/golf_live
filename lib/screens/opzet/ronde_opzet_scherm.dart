@@ -154,11 +154,6 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
                       ),
                     ],
                     const SizedBox(height: 16),
-                    if (baan != null && !o.verschillendeTees && o.eenTee != null) ...[
-                      tegel(s.tee, s.teeNaam(o.eenTee!.kleur, o.eenTee!.heren),
-                          () => _kiesEenTee(context, baan)),
-                      const SizedBox(height: 8),
-                    ],
                     if (anders.isNotEmpty && !_geslachtGenegeerd) ...[
                       Container(
                         padding: const EdgeInsets.all(12),
@@ -188,12 +183,11 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
                       ),
                       const SizedBox(height: 8),
                     ],
+                    // Eén tegel voor tee en playing handicaps, bv.
+                    // "Geel · Heren · PH 8–24".
                     if (baan != null)
                       tegel(s.teesEnPh, _phSamenvatting(baan),
                           () => _toonTees(context, baan)),
-                    const SizedBox(height: 8),
-                    tegel(s.gelijkeStandRegels, s.beslisSamenvatting(o.beslissers),
-                        () => _toonBeslissers(context)),
                     Label(s.inleg),
                     CardContainer(
                       donker: d,
@@ -244,10 +238,18 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    tegel(s.gelijkeStandRegels, s.beslisSamenvatting(o.beslissers),
+                        () => _toonBeslissers(context)),
                   ],
                 ),
               ),
-              Padding(
+              // Vaste knop onder een lijn: wat erboven staat, scrolt er
+              // zichtbaar onder door.
+              Container(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: AppKleuren.kaartRand(d))),
+                ),
                 padding: const EdgeInsets.all(16),
                 child: PrimaryButton(
                   donker: d,
@@ -272,10 +274,16 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
       for (final l in _leden) _ph(l, baan)
     ]..sort();
     if (phs.isEmpty) return '';
-    if (phs.length == 1) return '${_leden.first.naam} · PH ${phs.first}';
+    final s = context.s;
     final bereik =
         phs.first == phs.last ? '${phs.first}' : '${phs.first}–${phs.last}';
-    return '${context.s.nSpelers(phs.length)} · PH $bereik';
+    // Eén tee voor iedereen: "Geel · Heren · PH 8–24".
+    final e = o.eenTee;
+    if (!o.verschillendeTees && e != null) {
+      return '${s.teeNaam(e.kleur, e.heren)} · PH $bereik';
+    }
+    if (phs.length == 1) return '${_leden.first.naam} · PH ${phs.first}';
+    return '${s.nSpelers(phs.length)} · PH $bereik';
   }
 
   int _correctie(String lidId) => o.correcties[lidId] ?? 0;
@@ -344,14 +352,17 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
     );
   }
 
-  Future<void> _kiesEenTee(BuildContext context, Baan baan) async {
+  /// Eén tee voor iedereen kiezen (vanuit de sheet "Tees en playing
+  /// handicaps"); [zet] ververst de sheet.
+  Future<void> _kiesEenTee(
+      BuildContext context, Baan baan, StateSetter zet) async {
     final k = await _kiesTee(context, baan, o.eenTee);
-    if (k != null) {
-      setState(() {
-        o.eenTee = k;
-        _geslachtGenegeerd = false;
-      });
-    }
+    if (k == null || !mounted) return;
+    setState(() {
+      o.eenTee = k;
+      _geslachtGenegeerd = false;
+    });
+    zet(() {});
   }
 
   /// Gelijke stand: slepen voor de volgorde, vinkje voor aan/uit.
@@ -431,9 +442,20 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SheetKop(titel: s.tees),
+            SheetKop(titel: s.teesEnPh),
             Flexible(
               child: ListView(shrinkWrap: true, children: [
+                // Eén tee voor iedereen: bovenaan te kiezen.
+                if (!o.verschillendeTees && o.eenTee != null)
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    leading: Icon(Icons.golf_course, color: AppKleuren.accent(d)),
+                    title: Text(s.teeNaam(o.eenTee!.kleur, o.eenTee!.heren),
+                        style: TextStyle(
+                            color: AppKleuren.tekst(d), fontWeight: FontWeight.w700)),
+                    trailing: Icon(Icons.chevron_right, color: AppKleuren.tekstMos(d)),
+                    onTap: () => _kiesEenTee(ctx, baan, zet),
+                  ),
                 for (final l in _leden)
                   Builder(builder: (_) {
                     final sp = bouwSpeler(l, baan, o, allowance, flight: 1);

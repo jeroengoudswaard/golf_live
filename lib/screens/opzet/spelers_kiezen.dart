@@ -47,8 +47,19 @@ class _SpelersKiezenSchermState extends State<SpelersKiezenScherm> {
           final leden = sessie.leden
               .where((l) => l.naam.toLowerCase().contains(_zoek.toLowerCase()))
               .toList();
+          // Spelers van de vorige ronde in de groep die nog lid zijn.
+          final vorige = _opzet.bestaand != null || sessie.rondes.isEmpty
+              ? const <String>[]
+              : [
+                  for (final id in sessie.rondes.first.spelers.keys)
+                    if (sessie.lidVan(id) != null) id
+                ];
+          final alsVorige = vorige.isNotEmpty &&
+              (vorige.length != _opzet.spelers.length ||
+                  !vorige.every(_opzet.spelers.contains));
           return Begrensd(
             child: Column(children: [
+              const SizedBox(height: 12),
               if (sessie.leden.length > 8)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -56,6 +67,20 @@ class _SpelersKiezenSchermState extends State<SpelersKiezenScherm> {
                     decoration: InputDecoration(
                         labelText: s.zoeken, prefixIcon: const Icon(Icons.search)),
                     onChanged: (v) => setState(() => _zoek = v),
+                  ),
+                ),
+              if (alsVorige)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: TextButton.icon(
+                      icon: const Icon(Icons.history),
+                      label: Text(s.zelfdeAlsVorige),
+                      onPressed: () => setState(() => _opzet.spelers
+                        ..clear()
+                        ..addAll(vorige)),
+                    ),
                   ),
                 ),
               Expanded(

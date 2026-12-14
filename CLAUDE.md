@@ -295,12 +295,17 @@ Ontwerpregel: niets tonen zonder functie op dat moment, elk gegeven één keer,
    kaart weg en "Nieuwe ronde" is de hoofdknop), eerdere rondes met winnaar,
    "Nieuwe ronde" en een tandwiel naar Meer.
 2. Spelers kiezen uit de ledenlijst (compacte rijen: naam met HI erachter).
+   Knop "Zelfde als vorige keer" (spelers van de laatste ronde in de groep
+   die nog lid zijn; weg als de keuze al gelijk is).
 3. Flights: begint random, slepen om te wisselen, één knop "Husselen".
-   Max 4, verdeling zo gelijk mogelijk. Geen starttijden.
-4. Ronde: baan, holes, vorm (bij strokeplay ook maximum: WHS of geen), tee,
-   de regel "Tees en playing handicaps", inleg (− / +) met pot en prijzen.
-   De tegel toont kort "n spelers · PH min–max"; de sheet "Tees" toont alle
-   spelers met tee en PH. Zie Tees.
+   Max 4, verdeling zo gelijk mogelijk. Geen starttijden. Spelers onder
+   elkaar in één kolom; namen nooit afkappen.
+4. Ronde: baan, holes, vorm (bij strokeplay ook maximum: WHS of geen), de
+   tegel "Tees en playing handicaps", inleg (− / +) met pot en prijzen, en
+   daaronder "Gelijke stand". De knop "Start ronde" staat vast onder een
+   lijn; de rest scrolt. De tegel toont kort "Geel · Heren · PH 8–24" (één
+   tee) of "n spelers · PH min–max"; de sheet toont bij één tee bovenaan die
+   tee (tik = andere kiezen) en alle spelers met tee en PH. Zie Tees.
 5. Invoer: holebalk, spelers van de flight met stipjes voor de handicapslagen op
    deze hole en achter de naam hun +/− tot nu toe (zoals het leaderboard, pas
    na de eerste hole), eigen cijferpad (zie Maximumscore en invoer).
@@ -449,14 +454,14 @@ dit voor: werk die tekst dan bij. Vink af wat klaar is.
     emulator gedraaid. De nieuwe rules zijn ook nog niet gepubliceerd.
 
 ### Ronde opzetten en flights
-- [ ] De inlegkaart valt half achter "Start ronde": zorg dat hij helemaal
+- [x] De inlegkaart valt half achter "Start ronde": zorg dat hij helemaal
   zichtbaar is of duidelijk te scrollen. Zet "Gelijke stand" onder Inleg
   (blijft per ronde instelbaar).
-- [ ] "Verschillende tees" uit: voeg "Tee" en "Tees en playing handicaps" samen,
+- [x] "Verschillende tees" uit: voeg "Tee" en "Tees en playing handicaps" samen,
   bv. "Geel · Heren · PH 8–24".
-- [ ] Flights: namen nooit afkappen ("Jeroen Goudsw…"); spelers onder elkaar in
+- [x] Flights: namen nooit afkappen ("Jeroen Goudsw…"); spelers onder elkaar in
   één kolom.
-- [ ] Spelers kiezen: ruimte tussen de kopband en het zoekveld; knop "Zelfde
+- [x] Spelers kiezen: ruimte tussen de kopband en het zoekveld; knop "Zelfde
   als vorige keer".
 
 ### Invoeren en scorekaart

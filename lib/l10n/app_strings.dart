@@ -434,7 +434,6 @@ class AppStrings {
   String get zelfInvoeren => _t('Zelf invoeren', 'Enter manually');
   String get zoekBaan => _t('Zoek een baan', 'Search a course');
   String get holesInvullen => _t('Holes invullen', 'Enter holes');
-  String get parEnSiCompleet => _t('Par en SI compleet', 'Par and SI complete');
   String get parEnSiOntbreekt => _t('Par en SI nog invullen', 'Par and SI still to enter');
   String get teeToevoegen => _t('Tee toevoegen', 'Add tee');
   String get kleur => _t('Kleur', 'Colour');

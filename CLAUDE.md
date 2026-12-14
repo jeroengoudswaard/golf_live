@@ -340,11 +340,17 @@ Ontwerpregel: niets tonen zonder functie op dat moment, elk gegeven één keer,
    "Ronde afsluiten" met "Daarna kan niemand meer scores wijzigen." Daarna
    "Eindstand", met onderaan de hoofdknop "Klaar" naar het startscherm. De
    kop zegt welke ronde het was: "Eindstand · Leeuwenbergh · 14 dec".
-9. Meer: taal, thema, "Deze ronde" (Wie betaalt wie, vanuit een ronde),
-   Groep (wisselen bij meer groepen, "Nieuwe groep"), "Verschillende tees",
-   "Mijn handicap", account; voor de beheerder: playing handicap (95/100%),
-   naam van de groep, leden en banen. Beheerder aan/uit bij een
-   lid alleen voor de hoofdbeheerder.
+9. Meer, in deze volgorde: "Mijn handicap", "Deze ronde" (Wie betaalt wie,
+   vanuit een ronde), Groep (wisselen bij meer groepen, "Nieuwe groep"),
+   "Verschillende tees", voor de beheerder: playing handicap (95/100%),
+   naam van de groep, leden en banen; account (e-mailadres op één regel,
+   14, zo nodig kleiner, nooit midden in een woord afgebroken); taal en
+   thema onderaan. Beheerder aan/uit bij een lid alleen voor de
+   hoofdbeheerder.
+   Banen (beheerder): de lijst meldt alleen wat niet compleet is. Baanscherm:
+   titel "Baan", de naam in het veld eronder; tees onder de kopjes Heren en
+   Dames (met de par één keer in het kopje als die gelijk is), kleurnaam met
+   hoofdletter.
 10. Holes invullen (beheerder): 1–9 / 10–18, per hole par (3/4/5) en SI.
     Par en SI gelden voor heren én dames. Alleen als de schakelaar "Dames
     anders" aan staat, verschijnt Heren/Dames en krijgen de dames een eigen
@@ -482,12 +488,12 @@ dit voor: werk die tekst dan bij. Vink af wat klaar is.
   anderen; dezelfde betaling nooit twee keer.
 
 ### Banen en Meer
-- [ ] Banenlijst: alleen melden wat niet compleet is (niet "Par en SI compleet").
-- [ ] Baanscherm: titel "Baan" (de naam staat in het veld eronder, niet afkappen).
-- [ ] Tees onder twee kopjes, Heren en Dames; par één keer; kleurnaam met
+- [x] Banenlijst: alleen melden wat niet compleet is (niet "Par en SI compleet").
+- [x] Baanscherm: titel "Baan" (de naam staat in het veld eronder, niet afkappen).
+- [x] Tees onder twee kopjes, Heren en Dames; par één keer; kleurnaam met
   hoofdletter.
-- [ ] Meer: "Mijn handicap" bovenaan, Taal en Thema onderaan.
-- [ ] Meer: e-mailadres niet midden in het woord afbreken (kleiner).
+- [x] Meer: "Mijn handicap" bovenaan, Taal en Thema onderaan.
+- [x] Meer: e-mailadres niet midden in het woord afbreken (kleiner).
 
 Nog niet bekeken: startscherm, inloggen, leden, "Speler stopt", donker thema,
 strokeplay. De Firestore-rules zijn ook nog niet nagekeken.

@@ -50,28 +50,17 @@ class MeerScherm extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
           children: [
-            Label(s.taalLabel),
-            SegmentedButton<TaalKeuze>(
-              segments: [
-                ButtonSegment(value: TaalKeuze.telefoon, label: Text(s.telefoon, maxLines: 1)),
-                const ButtonSegment(value: TaalKeuze.nederlands, label: Text('Nederlands', maxLines: 1)),
-                const ButtonSegment(value: TaalKeuze.engels, label: Text('English', maxLines: 1)),
-              ],
-              selected: {cfg.taalKeuze},
-              showSelectedIcon: false,
-              onSelectionChanged: (v) => cfg.setTaal(v.first),
-            ),
-            Label(s.thema),
-            SegmentedButton<AppModus>(
-              segments: [
-                ButtonSegment(value: AppModus.systeem, label: Text(s.telefoon, maxLines: 1)),
-                ButtonSegment(value: AppModus.licht, label: Text(s.licht, maxLines: 1)),
-                ButtonSegment(value: AppModus.donker, label: Text(s.donker, maxLines: 1)),
-              ],
-              selected: {cfg.modus},
-              showSelectedIcon: false,
-              onSelectionChanged: (v) => cfg.setModus(v.first),
-            ),
+            // Wat je het vaakst nodig hebt bovenaan; taal en thema onderaan.
+            if (lid != null) ...[
+              const SizedBox(height: 14),
+              CardContainer(
+                donker: d,
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: navTegel(Icons.person_outline, s.mijnHandicap,
+                    () => toonMijnHandicap(context, lid),
+                    sub: _hi(lid.handicapIndex)),
+              ),
+            ],
             if (live != null) _DezeRonde(live: live!),
             // Groep: wisselen alleen als je lid bent van meer groepen; een
             // nieuwe groep maken kan elk lid.
@@ -98,18 +87,12 @@ class MeerScherm extends StatelessWidget {
             CardContainer(
               donker: d,
               padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(children: [
-                SwitchListTile(
-                  secondary: Icon(Icons.golf_course, color: AppKleuren.accent(d)),
-                  title: Text(s.verschillendeTees),
-                  value: cfg.verschillendeTees,
-                  onChanged: cfg.setVerschillendeTees,
-                ),
-                if (lid != null)
-                  navTegel(Icons.person_outline, s.mijnHandicap,
-                      () => toonMijnHandicap(context, lid),
-                      sub: _hi(lid.handicapIndex)),
-              ]),
+              child: SwitchListTile(
+                secondary: Icon(Icons.golf_course, color: AppKleuren.accent(d)),
+                title: Text(s.verschillendeTees),
+                value: cfg.verschillendeTees,
+                onChanged: cfg.setVerschillendeTees,
+              ),
             ),
             if (sessie.beheerder) ...[
               Label(s.beheer),
@@ -159,7 +142,17 @@ class MeerScherm extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: ListTile(
                 leading: Icon(Icons.account_circle_outlined, color: AppKleuren.accent(d)),
-                title: Text(sessie.email),
+                // Adres op één regel, kleiner; nooit midden in een woord
+                // afbreken (zo nodig nog kleiner).
+                title: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(sessie.email,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                          color: AppKleuren.tekst(d), fontSize: AppMaten.fsBasis)),
+                ),
                 trailing: kDemo ? null : Text(s.afmelden),
                 onTap: kDemo
                     ? null
@@ -168,6 +161,28 @@ class MeerScherm extends StatelessWidget {
                         await AuthService.instance.meldAf();
                       },
               ),
+            ),
+            Label(s.taalLabel),
+            SegmentedButton<TaalKeuze>(
+              segments: [
+                ButtonSegment(value: TaalKeuze.telefoon, label: Text(s.telefoon, maxLines: 1)),
+                const ButtonSegment(value: TaalKeuze.nederlands, label: Text('Nederlands', maxLines: 1)),
+                const ButtonSegment(value: TaalKeuze.engels, label: Text('English', maxLines: 1)),
+              ],
+              selected: {cfg.taalKeuze},
+              showSelectedIcon: false,
+              onSelectionChanged: (v) => cfg.setTaal(v.first),
+            ),
+            Label(s.thema),
+            SegmentedButton<AppModus>(
+              segments: [
+                ButtonSegment(value: AppModus.systeem, label: Text(s.telefoon, maxLines: 1)),
+                ButtonSegment(value: AppModus.licht, label: Text(s.licht, maxLines: 1)),
+                ButtonSegment(value: AppModus.donker, label: Text(s.donker, maxLines: 1)),
+              ],
+              selected: {cfg.modus},
+              showSelectedIcon: false,
+              onSelectionChanged: (v) => cfg.setModus(v.first),
             ),
             const SizedBox(height: 24),
             Center(

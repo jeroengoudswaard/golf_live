@@ -47,11 +47,10 @@ class BanenScherm extends StatelessWidget {
                           Text(b.naam,
                               style: TextStyle(
                                   color: AppKleuren.tekst(d), fontWeight: FontWeight.w700)),
-                          Text(b.compleet ? s.parEnSiCompleet : s.parEnSiOntbreekt,
-                              style: TextStyle(
-                                  color: b.compleet
-                                      ? AppKleuren.tekstZacht(d)
-                                      : AppKleuren.waarschuwing(d))),
+                          // Alleen melden wat niet klopt.
+                          if (!b.compleet)
+                            Text(s.parEnSiOntbreekt,
+                                style: TextStyle(color: AppKleuren.waarschuwing(d))),
                         ],
                       ),
                     ),
@@ -161,7 +160,7 @@ class _NlLijstState extends State<_NlLijst> {
                   title: Text(b['naam'] as String),
                   subtitle: Text([
                     for (final t in (b['tees'] as List))
-                      if ((t as Map)['heren'] == true) t['kleur']
+                      if ((t as Map)['heren'] == true) s.kleurNaam('${t['kleur']}')
                   ].join(' · ')),
                   onTap: () => Navigator.pop(context, _naarBaan(b)),
                 );
@@ -251,7 +250,8 @@ class _BaanEditorState extends State<BaanEditor> {
     final som = _baan.holes.fold<int>(0, (t, h) => t + h.par);
     return Scaffold(
       appBar: GolfAppBar(
-        title: Text(widget.nieuw ? s.baanToevoegen : _baan.naam),
+        // De naam staat in het veld eronder (niet afgekapt in de balk).
+        title: Text(widget.nieuw ? s.baanToevoegen : s.baan),
         actions: [
           if (!widget.nieuw)
             IconButton(
@@ -264,28 +264,57 @@ class _BaanEditorState extends State<BaanEditor> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            TextField(controller: _naam, decoration: InputDecoration(labelText: s.naam)),
-            Label(s.tees),
-            for (var i = 0; i < _baan.tees.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: CardContainer(
-                  donker: d,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  onTap: () => _bewerkTee(i),
-                  child: Row(children: [
-                    Expanded(
-                      child: Text(
-                          '${_baan.tees[i].kleur} · ${_baan.tees[i].heren ? s.heren : s.dames}',
-                          style: TextStyle(
-                              color: AppKleuren.tekst(d), fontWeight: FontWeight.w600)),
+            TextField(
+                controller: _naam,
+                minLines: 1,
+                maxLines: 3,
+                decoration: InputDecoration(labelText: s.naam)),
+            // Tees onder Heren en Dames. Is de par van die tees gelijk, dan
+            // staat hij één keer in het kopje.
+            for (final heren in [true, false])
+              if (_baan.tees.any((t) => t.heren == heren)) ...[
+                Builder(builder: (_) {
+                  final pars = {
+                    for (final t in _baan.tees)
+                      if (t.heren == heren) t.r18.par
+                  };
+                  return Label([
+                    heren ? s.heren : s.dames,
+                    if (pars.length == 1) '${s.par} ${pars.first}',
+                  ].join(' · '));
+                }),
+                for (var i = 0; i < _baan.tees.length; i++)
+                  if (_baan.tees[i].heren == heren)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: CardContainer(
+                        donker: d,
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        onTap: () => _bewerkTee(i),
+                        child: Row(children: [
+                          Expanded(
+                            child: Text(s.kleurNaam(_baan.tees[i].kleur),
+                                style: TextStyle(
+                                    color: AppKleuren.tekst(d),
+                                    fontWeight: FontWeight.w600)),
+                          ),
+                          Text(
+                              [
+                                '${s.cr} ${_baan.tees[i].r18.cr}',
+                                '${s.sr} ${_baan.tees[i].r18.sr}',
+                                if ({
+                                      for (final t in _baan.tees)
+                                        if (t.heren == heren) t.r18.par
+                                    }.length >
+                                    1)
+                                  '${s.par} ${_baan.tees[i].r18.par}',
+                              ].join(' · '),
+                              style: TextStyle(color: AppKleuren.tekstZacht(d))),
+                        ]),
+                      ),
                     ),
-                    Text(
-                        '${s.cr} ${_baan.tees[i].r18.cr} · ${s.sr} ${_baan.tees[i].r18.sr} · ${s.par} ${_baan.tees[i].r18.par}',
-                        style: TextStyle(color: AppKleuren.tekstZacht(d))),
-                  ]),
-                ),
-              ),
+              ],
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
@@ -300,11 +329,10 @@ class _BaanEditorState extends State<BaanEditor> {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: ListTile(
                 title: Text(s.holesInvullen),
-                subtitle: Text(_baan.compleet ? s.parEnSiCompleet : s.parEnSiOntbreekt,
-                    style: TextStyle(
-                        color: _baan.compleet
-                            ? AppKleuren.tekstZacht(d)
-                            : AppKleuren.waarschuwing(d))),
+                subtitle: _baan.compleet
+                    ? null
+                    : Text(s.parEnSiOntbreekt,
+                        style: TextStyle(color: AppKleuren.waarschuwing(d))),
                 trailing: Icon(Icons.chevron_right, color: AppKleuren.tekstMos(d)),
                 onTap: () async {
                   final holes = await Navigator.push<List<BaanHole>>(

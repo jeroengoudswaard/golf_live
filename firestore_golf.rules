@@ -108,15 +108,21 @@
       }
 
       // Rondes: elk lid maakt er een; wijzigen/afsluiten/verwijderen: maker
-      // of beheerder.
+      // of beheerder. De slagencorrectie per deelnemer (`correcties`) zet of
+      // wijzigt alleen een beheerder.
       match /rondes/{rondeId} {
         allow read: if golfLidVan(g);
         allow create: if golfLidVan(g)
           && request.resource.data.maker == golfEmail()
-          && request.resource.data.status == 'open';
+          && request.resource.data.status == 'open'
+          && (request.resource.data.get('correcties', {}).size() == 0
+              || golfBeheerderVan(g));
         allow update: if golfLidVan(g)
           && (resource.data.maker == golfEmail() || golfBeheerderVan(g))
-          && request.resource.data.maker == resource.data.maker;
+          && request.resource.data.maker == resource.data.maker
+          && (request.resource.data.get('correcties', {})
+                == resource.data.get('correcties', {})
+              || golfBeheerderVan(g));
         allow delete: if golfLidVan(g)
           && (resource.data.maker == golfEmail() || golfBeheerderVan(g));
 

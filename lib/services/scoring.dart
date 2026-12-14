@@ -98,7 +98,7 @@ class SpelerHoles {
       par[nr] = h.parVoor(s.dame);
       si[nr] = h.siVoor(s.dame);
     }
-    return SpelerHoles._(s, nummers, par, si, slagenPerHole(s.ph, si));
+    return SpelerHoles._(s, nummers, par, si, slagenPerHole(r.phVan(s), si));
   }
 
   int maximum(int nr) => whsMaximum(par: par[nr]!, slagen: slagen[nr]!);

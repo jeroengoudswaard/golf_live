@@ -269,7 +269,7 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
 
   String _phSamenvatting(Baan baan) {
     final phs = [
-      for (final l in _leden) bouwSpeler(l, baan, o, _allowance, flight: 1).ph
+      for (final l in _leden) _ph(l, baan)
     ]..sort();
     if (phs.isEmpty) return '';
     if (phs.length == 1) return '${_leden.first.naam} · PH ${phs.first}';
@@ -277,6 +277,12 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
         phs.first == phs.last ? '${phs.first}' : '${phs.first}–${phs.last}';
     return '${context.s.nSpelers(phs.length)} · PH $bereik';
   }
+
+  int _correctie(String lidId) => o.correcties[lidId] ?? 0;
+
+  /// Playing handicap in deze ronde: na de allowance, min de correctie.
+  int _ph(Lid l, Baan baan) =>
+      bouwSpeler(l, baan, o, _allowance, flight: 1).ph - _correctie(l.id);
 
   Future<void> _kiesBaan(BuildContext context) async {
     final sessie = context.sessie;
@@ -413,6 +419,14 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
         final s = ctx.s;
         final d = ctx.donker;
         final allowance = _allowance;
+        // Slagencorrectie: alleen een beheerder (niet de maker als die geen
+        // beheerder is); iedereen ziet het resultaat.
+        final corrigeren = context.sessie.beheerder;
+        void zetCorrectie(String id, int n) {
+          zet(() => n == 0 ? o.correcties.remove(id) : o.correcties[id] = n);
+          if (mounted) setState(() {});
+        }
+
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -434,11 +448,29 @@ class _RondeOpzetSchermState extends State<RondeOpzetScherm> {
                         'HI ${l.handicapIndex}',
                         if (sp.benadering) '≈',
                       ].join(' · ')),
-                      trailing: Text('${s.ph} ${sp.ph}',
-                          style: TextStyle(
-                              color: AppKleuren.tekst(d),
-                              fontWeight: FontWeight.w700,
-                              fontSize: AppMaten.fsGroot)),
+                      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                        if (corrigeren)
+                          IconButton(
+                            tooltip: s.slagMinder,
+                            onPressed: _correctie(l.id) >= 2
+                                ? null
+                                : () => zetCorrectie(l.id, _correctie(l.id) + 1),
+                            icon: const Icon(Icons.remove),
+                          ),
+                        Text(s.phMet(sp.ph - _correctie(l.id), _correctie(l.id)),
+                            style: TextStyle(
+                                color: AppKleuren.tekst(d),
+                                fontWeight: FontWeight.w700,
+                                fontSize: AppMaten.fsGroot)),
+                        if (corrigeren)
+                          IconButton(
+                            tooltip: s.slagMeer,
+                            onPressed: _correctie(l.id) <= 0
+                                ? null
+                                : () => zetCorrectie(l.id, _correctie(l.id) - 1),
+                            icon: const Icon(Icons.add),
+                          ),
+                      ]),
                       onTap: !o.verschillendeTees
                           ? null
                           : () async {

@@ -82,7 +82,11 @@ Ronde en scores:
   vorm (`stableford|strokeplay`), allowance, `maxScore` (`whs|geen`), `inleg` (in centen), status (`open|klaar`), `wieBetaalt` (standaard true),
   `uitslag{winnaars, gesloten}` (bij afsluiten; de startpagina leest geen scores),
   `beslissers[]` (volgorde gelijke stand),
-  `spelers{lidId: naam, hi, tee, cr, sr, par, ph, flight}`, flights.
+  `spelers{lidId: naam, hi, tee, cr, sr, par, ph, flight}`, flights,
+  `correcties{lidId: 1|2}?` (slagencorrectie; een aparte map en niet in
+  `spelers`, omdat de rules geen map kunnen doorlopen en hem zo als geheel
+  vergelijken. Een vermelding van iemand die eruit ging blijft staan en telt
+  niet).
 - `rondes/{rondeId}/scores/{lidId}`: flight, `flightEmails[]`,
   `gestopt{naHole, inPot}?`, `holes{"1": 5}` (in
   pure strokeplay ontbreekt een niet-uitgespeelde hole). Schrijf per hole met een veld-update, niet het hele document.
@@ -138,6 +142,9 @@ van de tee (anders waarschuwing). SI altijd handmatig, nooit schatten.
 - Leden- en banenbibliotheek: alleen beheerder. Uitzondering: elk lid wijzigt
   zijn eigen `handicapIndex` (Meer > "Mijn handicap", niets anders). Telt vanaf
   de volgende ronde; lopende en oude rondes hebben de HI al gekopieerd.
+- Slagencorrectie (`correcties` in de ronde): alleen een beheerder zet of
+  wijzigt hem, bij aanmaken en daarna. Wie geen beheerder is, mag een ronde
+  alleen opslaan met dezelfde `correcties` als ervoor.
 - Elke groep heeft een hoofdbeheerder (`hoofdbeheerder: true`): wie hem
   maakte; bij de oorspronkelijke groep Jeroen. Alleen die maakt anderen
   (tijdelijk) beheerder of haalt dat weg; niemand wijzigt zijn eigen
@@ -155,6 +162,13 @@ van de tee (anders waarschuwing). SI altijd handmatig, nooit schatten.
 - Playing handicap: `round(course handicap niet afgerond × allowance)`,
   standaard 95%; de beheerder kan 100% kiezen (Meer). Wordt in de ronde
   gekopieerd.
+- Slagencorrectie: de beheerder trekt per deelnemer met de hand 0, 1 of 2
+  slagen af, na de allowance, alleen voor die ronde (nooit automatisch; de HI
+  verandert niet). PH in de ronde = `ph − correctie` (`Ronde.phVan`); die telt
+  voor slagen per hole, punten, maximum en de gelijke-standregel. Instellen:
+  sheet "Tees en playing handicaps" (− / +), ook via "Ronde aanpassen" tot de
+  ronde is afgesloten. Iedereen ziet "PH 6 (−2)" in die sheet en op de
+  scorekaart.
 - Slagen per hole: `PH ~/ n` plus 1 voor de `PH % n` holes met de laagste SI van
   de gespeelde holes. Plus-handicap: slagen terug vanaf de hoogste SI.
 - Stableford per hole: `max(0, 2 + par + slagen − score)`.
@@ -417,7 +431,7 @@ dit voor: werk die tekst dan bij. Vink af wat klaar is.
   Pas tekst, samenvatting en tests aan.
 
 ### Slagencorrectie per deelnemer
-- [ ] De beheerder (niet de maker als die geen beheerder is) kan per deelnemer
+- [x] De beheerder (niet de maker als die geen beheerder is) kan per deelnemer
   0, 1 of 2 slagen van de playing handicap aftrekken. Met de hand, nooit
   automatisch (gebruik: winnaar en nummer 2 van de vorige keer).
   - Plek: sheet "Tees en playing handicaps", − / + per speler. Ook te openen
@@ -430,6 +444,9 @@ dit voor: werk die tekst dan bij. Vink af wat klaar is.
   - Zichtbaar voor iedereen: "PH 6 (−2)" in de sheet en op de scorekaart.
   - In de rules: alleen een beheerder mag `correctie` wijzigen.
   - Tests voor de berekening en de rechten.
+  - Gedaan als map `correcties` (zie Datamodel). `test/correctie_test.dart`;
+    rules-tests staan in `tool/rules_test.js`, maar zijn nog niet tegen de
+    emulator gedraaid. De nieuwe rules zijn ook nog niet gepubliceerd.
 
 ### Ronde opzetten en flights
 - [ ] De inlegkaart valt half achter "Start ronde": zorg dat hij helemaal

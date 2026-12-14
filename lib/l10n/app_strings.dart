@@ -255,6 +255,12 @@ class AppStrings {
   String get inn => 'In';
   String get totaal => _t('Totaal', 'Total');
   String get ph => 'PH';
+
+  /// Playing handicap met slagencorrectie: "PH 6 (−2)".
+  String phMet(int ph, int correctie) =>
+      correctie == 0 ? 'PH $ph' : 'PH $ph (−$correctie)';
+  String get slagMinder => _t('1 slag minder', '1 stroke less');
+  String get slagMeer => _t('1 slag meer', '1 stroke more');
   String naHoles(int n) => _t('na $n holes', 'after $n holes');
   String naHole1(int n) => n == 1 ? _t('na 1 hole', 'after 1 hole') : naHoles(n);
   String puntenNa(int p, int n, String tp) =>

@@ -420,6 +420,13 @@ class Ronde {
   /// Gelijke stand: de actieve beslisregels, in volgorde. Leeg = plaats delen.
   final List<Beslissing> beslissers;
 
+  /// Slagencorrectie per deelnemer (lidId → 1 of 2 slagen minder dan de
+  /// playing handicap), alleen voor deze ronde; alleen een beheerder zet
+  /// hem. Een aparte map (niet in `spelers`), zodat de rules hem in zijn
+  /// geheel kunnen vergelijken. Een vermelding van iemand die niet meer
+  /// meespeelt, telt niet.
+  final Map<String, int> correcties;
+
   const Ronde({
     required this.id,
     required this.datum,
@@ -437,7 +444,16 @@ class Ronde {
     this.uitslag,
     this.wieBetaalt = true,
     this.beslissers = kBeslissersStandaard,
+    this.correcties = const {},
   });
+
+  /// Slagen minder voor deze speler in deze ronde (0, 1 of 2).
+  int correctieVan(String lidId) => correcties[lidId] ?? 0;
+
+  /// Playing handicap waarmee deze speler in deze ronde speelt: na de
+  /// allowance de correctie eraf. Telt voor slagen, punten, maximum en
+  /// gelijke stand.
+  int phVan(RondeSpeler s) => s.ph - correctieVan(s.lidId);
 
   bool get open => status == 'open';
 
@@ -462,7 +478,8 @@ class Ronde {
           {String? status,
           Uitslag? uitslag,
           bool? wieBetaalt,
-          List<Beslissing>? beslissers}) =>
+          List<Beslissing>? beslissers,
+          Map<String, int>? correcties}) =>
       Ronde(
         id: id,
         datum: datum,
@@ -480,6 +497,7 @@ class Ronde {
         uitslag: uitslag ?? this.uitslag,
         wieBetaalt: wieBetaalt ?? this.wieBetaalt,
         beslissers: beslissers ?? this.beslissers,
+        correcties: correcties ?? this.correcties,
       );
 
   Map<String, dynamic> toJson() => {
@@ -500,6 +518,7 @@ class Ronde {
         if (uitslag != null) 'uitslag': uitslag!.toJson(),
         'wieBetaalt': wieBetaalt,
         'beslissers': [for (final b in beslissers) b.name],
+        if (correcties.isNotEmpty) 'correcties': correcties,
       };
 
   factory Ronde.fromJson(String id, Map<String, dynamic> j) {
@@ -532,6 +551,10 @@ class Ronde {
                   if (b.name == n) b
             ]
           : kBeslissersOud,
+      correcties: {
+        for (final e in _map(j['correcties']).entries)
+          if (_int(e.value) > 0) e.key: _int(e.value)
+      },
     );
   }
 }

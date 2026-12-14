@@ -29,6 +29,11 @@ class RondeOpzet {
   List<Beslissing> get beslissers =>
       [for (final b in beslisVolgorde) if (!beslissersUit.contains(b)) b];
 
+  /// Slagencorrectie per deelnemer (lidId → 1 of 2), alleen beheerder.
+  /// Vermeldingen van spelers die eruit gaan blijven staan: dan verandert de
+  /// map niet voor wie geen beheerder is (de rules eisen dat).
+  final Map<String, int> correcties = {};
+
   /// "Verschillende tees" (Meer, per telefoon). Uit: [eenTee] voor iedereen.
   bool verschillendeTees = false;
   TeeKeuze? eenTee;
@@ -55,6 +60,7 @@ class RondeOpzet {
     vorm = r.vorm;
     maxScore = r.maxScore;
     inleg = r.inleg;
+    correcties.addAll(r.correcties);
     beslisVolgorde = [
       ...r.beslissers,
       for (final b in kBeslissersStandaard) if (!r.beslissers.contains(b)) b
@@ -180,6 +186,10 @@ RondeSpeler bouwSpeler(Lid lid, Baan baan, RondeOpzet o, int allowance,
     status: 'open',
     spelers: spelers,
     beslissers: opzet.beslissers,
+    correcties: {
+      for (final e in opzet.correcties.entries)
+        if (e.value > 0) e.key: e.value
+    },
   );
   final scores = <SpelerScores>[];
   for (var f = 0; f < opzet.flights.length; f++) {

@@ -218,6 +218,16 @@ async function verwacht(omschrijving, belofte, ok) {
   ]), true);
   await verwacht('speler voegt speler toe', commit(K, [zet(`${R}/r1/scores/x`, { flight: 1, flightEmails: [K], holes: {} })]), false);
   await verwacht('beheerder wijzigt maker', commit(M, [zet(`${R}/r1`, { ...ronde, maker: M })]), false);
+  // Slagencorrectie: alleen een beheerder zet of wijzigt `correcties`.
+  await verwacht('maker (geen beheerder) maakt ronde met correctie', commit(S, [zet(`${R}/rc`, { ...ronde, correcties: { k: 2 } })]), false);
+  await verwacht('beheerder maakt ronde met correctie', commit(M, [zet(`${R}/rc`, { ...ronde, maker: M, correcties: { k: 2 } })]), true);
+  await verwacht('maker (geen beheerder) zet correctie', commit(S, [zet(`${R}/r1`, { ...ronde, inleg: 600, correcties: { j: 1 } })]), false);
+  await verwacht('beheerder zet correctie', commit(M, [zet(`${R}/r1`, { ...ronde, inleg: 600, correcties: { j: 1 } })]), true);
+  await verwacht('maker past ronde aan, correctie ongewijzigd', commit(S, [zet(`${R}/r1`, { ...ronde, inleg: 700, correcties: { j: 1 } })]), true);
+  await verwacht('maker past ronde aan zonder de correctie', commit(S, [zet(`${R}/r1`, { ...ronde, inleg: 700 })]), false);
+  await verwacht('maker wijzigt correctie met veld-update', commit(S, [wijzig(`${R}/r1`, { correcties: { j: 2 } }, ['correcties'])]), false);
+  await verwacht('maker zet wieBetaalt, correctie blijft staan', commit(S, [wijzig(`${R}/r1`, { wieBetaalt: true }, ['wieBetaalt'])]), true);
+  await verwacht('beheerder haalt correctie weg', commit(M, [zet(`${R}/r1`, { ...ronde, inleg: 600 })]), true);
   await verwacht('speler zet wieBetaalt', commit(K, [wijzig(`${R}/r1`, { wieBetaalt: false }, ['wieBetaalt'])]), false);
   await verwacht('beheerder zet wieBetaalt', commit(M, [wijzig(`${R}/r1`, { wieBetaalt: false }, ['wieBetaalt'])]), true);
   await verwacht('speler sluit ronde af', commit(K, [wijzig(`${R}/r1`, { status: 'klaar' }, ['status'])]), false);

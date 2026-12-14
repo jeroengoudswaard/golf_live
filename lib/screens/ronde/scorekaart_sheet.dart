@@ -117,7 +117,7 @@ class _Scorekaart extends StatelessWidget {
                 ? s.puntenNa(regel.punten, regel.gespeeld, tp)
                 : s.slagenNa(regel.bruto, regel.gespeeld, tp);
         final sub = [
-          '${s.ph} ${sp.ph}',
+          s.phMet(r.phVan(sp), r.correctieVan(sp.lidId)),
           sp.tee,
           if (sc?.gestopt != null) s.gestoptNa(sc!.gestopt!.naHole)
           else s.naHole1(regel.gespeeld),

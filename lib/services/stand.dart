@@ -145,7 +145,7 @@ Stand berekenStand(Ronde ronde, Map<String, SpelerScores> scores) {
         Beslissing.laatste6: laatste(6),
         Beslissing.laatste9: laatste(9),
         Beslissing.laatsteHole: laatste(1),
-        Beslissing.handicap: s.ph,
+        Beslissing.handicap: ronde.phVan(s),
       },
     ));
   }

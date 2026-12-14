@@ -50,6 +50,16 @@ class AppStrings {
         : '${_maandenEn[d.month - 1]} ${d.day}$jaar';
   }
 
+  /// Korte datum: "14 dec" / "Dec 14" (met jaar als dat niet dit jaar is).
+  String datumKort(int ms) {
+    final d = DateTime.fromMillisecondsSinceEpoch(ms);
+    final jaar = d.year != DateTime.now().year ? ' ${d.year}' : '';
+    final m = nl
+        ? _maandenNl[d.month - 1].substring(0, 3).replaceFirst('maa', 'mrt')
+        : _maandenEn[d.month - 1].substring(0, 3);
+    return nl ? '${d.day} $m$jaar' : '$m ${d.day}$jaar';
+  }
+
   /// Bedrag in centen: "€ 5", "€ 7,50" / "€5", "€7.50".
   String euro(int centen) {
     final neg = centen < 0;

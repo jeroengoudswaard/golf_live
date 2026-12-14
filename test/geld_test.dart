@@ -154,4 +154,46 @@ void main() {
       expect(f.every((x) => x.length <= 4), isTrue);
     });
   });
+
+  group('wie betaalt wie: indeling van de sheet', () {
+    // 8 spelers, € 5: 1e 25, 2e 10, 3e 5. Saldi in centen.
+    final saldi = {
+      'a': 2000, 'b': 500, 'c': 0, 'd': -500,
+      'e': -500, 'f': -500, 'g': -500, 'h': -500,
+    };
+    final betalingen = verreken(saldi);
+
+    test('elke betaling precies één keer; jouw betalingen bovenaan', () {
+      for (final ik in [...saldi.keys, null, 'toeschouwer']) {
+        final v = splitsBetalingen(betalingen, ik);
+        final alle = [
+          ...v.mijn,
+          for (final (_, l) in v.anderen) ...l,
+        ];
+        expect(alle.length, betalingen.length, reason: '$ik');
+        expect(alle.toSet().length, betalingen.length, reason: '$ik');
+        expect(v.mijn.every((b) => b.van == ik || b.naar == ik), isTrue);
+        for (final (o, l) in v.anderen) {
+          expect(l.every((b) => b.naar == o && b.van != ik && b.naar != ik),
+              isTrue);
+        }
+      }
+    });
+
+    test('ontvanger: zijn eigen geld staat alleen bovenaan', () {
+      final v = splitsBetalingen(betalingen, 'a');
+      expect(v.mijn, isNotEmpty);
+      expect(v.mijn.every((b) => b.naar == 'a'), isTrue);
+      expect(v.anderen.any((x) => x.$1 == 'a'), isFalse);
+    });
+
+    test('betaler en ontvanger tegelijk: eerst wat je betaalt', () {
+      final v = splitsBetalingen(const [
+        Betaling('x', 'ik', 300),
+        Betaling('ik', 'y', 500),
+      ], 'ik');
+      expect(v.mijn.first.van, 'ik');
+      expect(v.anderen, isEmpty);
+    });
+  });
 }

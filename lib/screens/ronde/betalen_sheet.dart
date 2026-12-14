@@ -31,22 +31,14 @@ class _Betalen extends StatelessWidget {
     String naam(String id) => r.spelers[id]?.naam ?? id;
     final ik = context.sessie.lidId;
 
-    // Per ontvanger, grootste bedrag eerst.
-    final perOntvanger = <String, List<Betaling>>{};
-    for (final b in betalingen) {
-      perOntvanger.putIfAbsent(b.naar, () => []).add(b);
-    }
-    final ontvangers = perOntvanger.keys.toList()
-      ..sort((a, b) {
-        int som(String x) => perOntvanger[x]!.fold(0, (t, b) => t + b.bedrag);
-        return som(b).compareTo(som(a));
-      });
-
+    // Bovenaan wat jij betaalt of krijgt; daaronder alleen de betalingen van
+    // anderen, per ontvanger. Geen betaling twee keer.
+    final verdeeld = splitsBetalingen(betalingen, ik);
     final mijn = <String>[
-      for (final b in betalingen)
-        if (b.van == ik) s.jijBetaalt(naam(b.naar), b.bedrag),
-      for (final b in betalingen)
-        if (b.naar == ik) s.jijKrijgt(naam(b.van), b.bedrag),
+      for (final b in verdeeld.mijn)
+        b.van == ik
+            ? s.jijBetaalt(naam(b.naar), b.bedrag)
+            : s.jijKrijgt(naam(b.van), b.bedrag),
     ];
     final speeltMee = stand.saldi(r.inleg).containsKey(ik);
 
@@ -55,53 +47,7 @@ class _Betalen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SheetKop(titel: s.wieBetaaltWie, sub: s.pot(stand.pot)),
-        Flexible(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              if (betalingen.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text(s.geenBetalingen,
-                      style: TextStyle(color: AppKleuren.tekstZacht(d))),
-                ),
-              for (final o in ontvangers) ...[
-                CardContainer(
-                  donker: d,
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                          s.krijgt(naam(o),
-                              perOntvanger[o]!.fold(0, (t, b) => t + b.bedrag)),
-                          style: TextStyle(
-                              color: AppKleuren.tekst(d),
-                              fontWeight: FontWeight.w700,
-                              fontSize: AppMaten.fsGroot)),
-                      const SizedBox(height: 4),
-                      for (final b in perOntvanger[o]!)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text(s.van(naam(b.van), b.bedrag),
-                              style: TextStyle(
-                                  color: b.van == ik
-                                      ? AppKleuren.tekst(d)
-                                      : AppKleuren.tekstZacht(d),
-                                  fontWeight: b.van == ik
-                                      ? FontWeight.w700
-                                      : FontWeight.w400)),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
-            ],
-          ),
-        ),
         if (speeltMee) ...[
-          const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -114,7 +60,45 @@ class _Betalen extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     fontSize: AppMaten.fsGroot)),
           ),
+          const SizedBox(height: 8),
         ],
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              if (betalingen.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Text(s.geenBetalingen,
+                      style: TextStyle(color: AppKleuren.tekstZacht(d))),
+                ),
+              for (final (o, lijst) in verdeeld.anderen) ...[
+                CardContainer(
+                  donker: d,
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(s.krijgt(naam(o), lijst.fold(0, (t, b) => t + b.bedrag)),
+                          style: TextStyle(
+                              color: AppKleuren.tekst(d),
+                              fontWeight: FontWeight.w700,
+                              fontSize: AppMaten.fsGroot)),
+                      const SizedBox(height: 4),
+                      for (final b in lijst)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(s.van(naam(b.van), b.bedrag),
+                              style: TextStyle(color: AppKleuren.tekstZacht(d))),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
+          ),
+        ),
       ],
     );
   }

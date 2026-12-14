@@ -142,3 +142,33 @@ List<Betaling> _vereffen(Map<String, int> groep) {
 /// Noodroute bij heel veel verschillende saldi: één groep, gretig.
 List<Betaling> _gretig(Map<String, int> saldo, List<String> ids) =>
     _vereffen({for (final id in ids) id: saldo[id]!});
+
+/// Voor de sheet "Wie betaalt wie": eerst jouw betalingen (die jij doet of
+/// krijgt), daarna die van anderen per ontvanger, grootste ontvanger eerst.
+/// Elke betaling staat precies één keer.
+({List<Betaling> mijn, List<(String, List<Betaling>)> anderen}) splitsBetalingen(
+    List<Betaling> betalingen, String? ik) {
+  final mijn = [
+    for (final b in betalingen)
+      if (b.van == ik || b.naar == ik) b
+  ]..sort((a, b) {
+      // Eerst wat jij betaalt, dan wat jij krijgt.
+      final c = (a.van == ik ? 0 : 1).compareTo(b.van == ik ? 0 : 1);
+      return c != 0 ? c : b.bedrag.compareTo(a.bedrag);
+    });
+  final perOntvanger = <String, List<Betaling>>{};
+  for (final b in betalingen) {
+    if (b.van == ik || b.naar == ik) continue;
+    perOntvanger.putIfAbsent(b.naar, () => []).add(b);
+  }
+  int som(String x) => perOntvanger[x]!.fold(0, (t, b) => t + b.bedrag);
+  final ontvangers = perOntvanger.keys.toList()
+    ..sort((a, b) {
+      final c = som(b).compareTo(som(a));
+      return c != 0 ? c : a.compareTo(b);
+    });
+  return (
+    mijn: mijn,
+    anderen: [for (final o in ontvangers) (o, perOntvanger[o]!)],
+  );
+}

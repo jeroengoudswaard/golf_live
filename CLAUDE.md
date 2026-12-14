@@ -275,8 +275,9 @@ voorlopig; definitief als alle scores binnen zijn en de ronde is afgesloten.
   spelers direct gaan); elk groepje van k
   spelers kost k − 1 betalingen. Tests: som klopt, ieders saldo wordt 0, aantal
   is minimaal, ook bij gedeelde prijzen en stoppers.
-- Sheet "Wie betaalt wie": gegroepeerd per ontvanger, onderaan wat jij zelf
-  moet betalen of krijgt.
+- Sheet "Wie betaalt wie": bovenaan wat jij zelf moet betalen of krijgt,
+  daaronder alleen de betalingen van anderen, per ontvanger. Elke betaling
+  staat één keer (`splitsBetalingen`, getest).
 - Verschijnt als popup na "Ronde afsluiten" (bij andere leden de eerste keer dat
   ze de afgesloten ronde openen). Later opnieuw via de €-knop op het
   eindoverzicht (leaderboard) van die ronde, ook bij eerdere rondes.
@@ -337,7 +338,8 @@ Ontwerpregel: niets tonen zonder functie op dat moment, elk gegeven één keer,
 8. Afsluiten: zijn van alle spelers die niet gestopt zijn alle scores binnen,
    dan krijgt het leaderboard voor de maker en beheerder de hoofdknop
    "Ronde afsluiten" met "Daarna kan niemand meer scores wijzigen." Daarna
-   "Eindstand", met onderaan de hoofdknop "Klaar" naar het startscherm.
+   "Eindstand", met onderaan de hoofdknop "Klaar" naar het startscherm. De
+   kop zegt welke ronde het was: "Eindstand · Leeuwenbergh · 14 dec".
 9. Meer: taal, thema, "Deze ronde" (Wie betaalt wie, vanuit een ronde),
    Groep (wisselen bij meer groepen, "Nieuwe groep"), "Verschillende tees",
    "Mijn handicap", account; voor de beheerder: playing handicap (95/100%),
@@ -475,8 +477,8 @@ dit voor: werk die tekst dan bij. Vink af wat klaar is.
 - [x] Kolomkop "Holes" wordt "Hole".
 
 ### Eindstand en betalen
-- [ ] Kop van de eindstand met baan en datum: "Eindstand · Leeuwenbergh · 14 dec".
-- [ ] "Wie betaalt wie": jouw betaling bovenaan, daaronder alleen die van
+- [x] Kop van de eindstand met baan en datum: "Eindstand · Leeuwenbergh · 14 dec".
+- [x] "Wie betaalt wie": jouw betaling bovenaan, daaronder alleen die van
   anderen; dezelfde betaling nooit twee keer.
 
 ### Banen en Meer

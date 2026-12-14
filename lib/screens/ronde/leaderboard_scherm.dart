@@ -33,11 +33,15 @@ class LeaderboardScherm extends StatelessWidget {
         final beheer = sessie.magBeheren(r);
         final betalen = betalenBeschikbaar(r, stand);
 
-        final sub = [
-          r.open ? s.voorlopig : s.eindstand,
-          s.vorm(r.vorm),
-          if (r.inleg > 0) s.pot(stand.pot).toLowerCase(),
-        ].join(' · ');
+        // Eindstand: welke ronde het was ("Eindstand · Leeuwenbergh · 14 dec").
+        final sub = (r.open
+                ? [
+                    s.voorlopig,
+                    s.vorm(r.vorm),
+                    if (r.inleg > 0) s.pot(stand.pot).toLowerCase(),
+                  ]
+                : [s.eindstand, r.baanNaam, s.datumKort(r.datum)])
+            .join(' · ');
 
         final gedeeld = stand.regels.any((x) =>
             x.gedeeld && x.plaats != null && x.plaats! <= (stand.prijzen?.length ?? 3));

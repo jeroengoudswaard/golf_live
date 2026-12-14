@@ -182,7 +182,8 @@ class MeerScherm extends StatelessWidget {
     if (inRonde) {
       return Begrensd(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          KopBand(child: Kop(titel: s.meer)),
+          KopBand(
+              child: Kop(titel: s.meer, terug: () => naarStart(context))),
           Expanded(child: inhoud),
         ]),
       );

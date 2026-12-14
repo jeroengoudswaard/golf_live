@@ -258,6 +258,7 @@ class _InvoerSchermState extends State<InvoerScherm> {
     );
     return Kop(
       titel: s.hole(hole),
+      terug: () => naarStart(context),
       sub: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [

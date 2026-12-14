@@ -24,7 +24,7 @@ class RondeOpzet {
   int inleg = 500;
 
   /// Gelijke stand: alle regels in volgorde; [beslissersUit] staan uit.
-  List<Beslissing> beslisVolgorde = [...Beslissing.values];
+  List<Beslissing> beslisVolgorde = [...kBeslissersStandaard];
   final Set<Beslissing> beslissersUit = {};
   List<Beslissing> get beslissers =>
       [for (final b in beslisVolgorde) if (!beslissersUit.contains(b)) b];
@@ -57,7 +57,7 @@ class RondeOpzet {
     inleg = r.inleg;
     beslisVolgorde = [
       ...r.beslissers,
-      for (final b in Beslissing.values) if (!r.beslissers.contains(b)) b
+      for (final b in kBeslissersStandaard) if (!r.beslissers.contains(b)) b
     ];
     beslissersUit.addAll(beslisVolgorde.where((b) => !r.beslissers.contains(b)));
     for (final sp in r.spelers.values) {

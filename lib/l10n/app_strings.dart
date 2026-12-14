@@ -20,6 +20,8 @@ class AppStrings {
   String get verwijderen => _t('Verwijderen', 'Delete');
   String get volgende => _t('Volgende', 'Next');
   String get sluiten => _t('Sluiten', 'Close');
+  String get terug => _t('Terug', 'Back');
+  String get klaar => _t('Klaar', 'Done');
   String get ok => 'OK';
   String get bewaren => _t('Bewaren', 'Save');
   String get zoeken => _t('Zoeken', 'Search');
@@ -167,7 +169,7 @@ class AppStrings {
           _t('Laagste playing handicap', 'Lowest playing handicap'),
       };
 
-  /// Korte samenvatting, bv. "Laatste 3 › 6 › 9 › 1 › PH".
+  /// Korte samenvatting, bv. "Laatste 9 › 6 › 3 › 1 › PH".
   String beslisSamenvatting(List<Beslissing> lijst) {
     if (lijst.isEmpty) return _t('Plaats delen', 'Share the place');
     var gezien = false;
@@ -285,6 +287,7 @@ class AppStrings {
   // ── Leaderboard ───────────────────────────────────────────────────────────
   String get voorlopig => _t('Voorlopig', 'Provisional');
   String get eindstand => _t('Eindstand', 'Final');
+  String get nogGeenScores => _t('Nog geen scores', 'No scores yet');
   String puntenN(int n) => _t('$n punten', '$n points');
   String slagenN(int n) => _t('$n slagen', '$n strokes');
   String gestoptNa(int n) => n == 0

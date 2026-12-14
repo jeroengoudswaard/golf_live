@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golf_live/models/models.dart';
+import 'package:golf_live/services/ronde_bouwer.dart';
 import 'package:golf_live/services/stand.dart';
 
 import 'helpers.dart';
@@ -38,6 +39,67 @@ void main() {
     expect(b.tegenPar, -2);
   });
 
+  group('nog niet begonnen', () {
+    test('onderaan, zonder plaats of prijs, ook onder spelers op +', () {
+      final r = testRonde([
+        testSpeler('a'), testSpeler('b'), testSpeler('c'), testSpeler('d')
+      ]);
+      final s = berekenStand(r, {
+        'a': vol('a', 5, holes: [1, 2]), // E
+        'b': vol('b', 6, holes: [1]), // +1
+        // c en d: nog niets.
+      });
+      expect([for (final x in s.regels) x.speler.lidId], ['a', 'b', 'c', 'd']);
+      for (final id in ['c', 'd']) {
+        final x = s.regels.firstWhere((x) => x.speler.lidId == id);
+        expect(x.begonnen, isFalse);
+        expect(x.kanWinnen, isFalse);
+        expect(x.plaats, isNull);
+        expect(x.prijs, 0);
+      }
+      // 4 deelnemers: € 10 en € 10; a en b krijgen de voorlopige prijzen.
+      expect(s.regels[0].plaats, 1);
+      expect(s.regels[1].plaats, 2);
+      expect(s.regels[0].prijs, 1000);
+      expect(s.regels[1].prijs, 1000);
+      expect(s.pot, 2000);
+      expect(s.leeg, isFalse);
+    });
+
+    test('te weinig begonnen voor alle prijzen: rest nog niet verdeeld', () {
+      final r = testRonde([testSpeler('a'), testSpeler('b'), testSpeler('c')]);
+      final s = berekenStand(r, {'a': vol('a', 5, holes: [1])});
+      expect(s.regels.first.speler.lidId, 'a');
+      expect(s.regels.first.prijs, 1000);
+      expect(s.regels[1].prijs, 0);
+      expect(s.regels[2].prijs, 0);
+    });
+
+    test('nog niemand een score: leeg, niemand een plaats', () {
+      final r = testRonde([testSpeler('b'), testSpeler('a')]);
+      final s = berekenStand(r, {});
+      expect(s.leeg, isTrue);
+      expect(s.regels.every((x) => x.plaats == null && x.prijs == 0), isTrue);
+      expect([for (final x in s.regels) x.speler.lidId], ['a', 'b']);
+    });
+
+    test('gestopt en doet mee, zonder één hole: telt gewoon mee', () {
+      final r = testRonde([testSpeler('a'), testSpeler('b'), testSpeler('c')]);
+      final s = berekenStand(r, {
+        'a': vol('a', 5, holes: const [],
+            gestopt: const Gestopt(naHole: 0, inPot: true)),
+        'b': vol('b', 5, holes: [1, 2]),
+      });
+      final a = s.regels.firstWhere((x) => x.speler.lidId == 'a');
+      expect(a.begonnen, isTrue);
+      expect(a.kanWinnen, isTrue);
+      expect(a.tegenPar, 36); // +2 per hole
+      expect(a.plaats, 2);
+      expect(s.regels.last.speler.lidId, 'c');
+      expect(s.regels.last.plaats, isNull);
+    });
+  });
+
   test('strokeplay: bruto − (par + slagen)', () {
     final r = testRonde([testSpeler('a', ph: 0), testSpeler('b', ph: 18)],
         vorm: Vorm.strokeplay);
@@ -46,10 +108,10 @@ void main() {
     expect(s.regels.first.bruto, anyOf(72, 90));
   });
 
-  test('gelijke stand: laatste 3 holes beslissen', () {
+  test('gelijke stand: laatste 9 holes beslissen', () {
     final r = testRonde([testSpeler('a'), testSpeler('b'), testSpeler('c')]);
     final s = berekenStand(r, {
-      // Beide 36 punten; a beter op 16–18.
+      // Beide 36 punten; a beter op 10–18.
       'a': vol('a', 5, anders: {1: 6, 18: 4}),
       'b': vol('b', 5),
       'c': vol('c', 7),
@@ -59,9 +121,9 @@ void main() {
     expect(s.regels[0].plaats, 1);
     expect(s.regels[1].plaats, 2);
     expect(s.uitleg, hasLength(1));
-    expect(s.uitleg.first.op, Beslissing.laatste3);
-    expect(s.uitleg.first.waardeWinnaar, 7);
-    expect(s.uitleg.first.waardeTweede, 6);
+    expect(s.uitleg.first.op, Beslissing.laatste9);
+    expect(s.uitleg.first.waardeWinnaar, 19);
+    expect(s.uitleg.first.waardeTweede, 18);
   });
 
   test('gelijke stand: daarna laagste playing handicap', () {
@@ -90,10 +152,44 @@ void main() {
       });
     }
 
-    test('standaard: laatste 3 eerst', () {
-      final s = stand(Beslissing.values);
-      expect(s.regels.first.speler.lidId, 'b');
+    // Beide 36 punten. x: laatste 9 = 20, laatste 3 = 6.
+    // y: laatste 9 = 19, laatste 3 = 7.
+    Stand negenOfDrie(List<Beslissing> beslissers) {
+      final r = testRonde([testSpeler('x'), testSpeler('y'), testSpeler('z')])
+          .copyWith(beslissers: beslissers);
+      return berekenStand(r, {
+        'x': vol('x', 5, anders: {1: 6, 2: 6, 10: 3}),
+        'y': vol('y', 5, anders: {1: 6, 18: 4}),
+        'z': vol('z', 7),
+      });
+    }
+
+    test('standaard: 9 › 6 › 3 › laatste hole › PH', () {
+      expect(kBeslissersStandaard, [
+        Beslissing.laatste9,
+        Beslissing.laatste6,
+        Beslissing.laatste3,
+        Beslissing.laatsteHole,
+        Beslissing.handicap,
+      ]);
+      expect(RondeOpzet().beslissers, kBeslissersStandaard);
+      final s = negenOfDrie(kBeslissersStandaard);
+      expect(s.regels.first.speler.lidId, 'x');
+      expect(s.uitleg.first.op, Beslissing.laatste9);
+      expect(s.uitleg.first.waardeWinnaar, 20);
+      expect(s.uitleg.first.waardeTweede, 19);
+    });
+
+    test('oude volgorde 3 › 6 › 9 geeft hier een andere winnaar', () {
+      final s = negenOfDrie(kBeslissersOud);
+      expect(s.regels.first.speler.lidId, 'y');
       expect(s.uitleg.first.op, Beslissing.laatste3);
+    });
+
+    test('b wint ook op de laatste 9', () {
+      final s = stand(kBeslissersStandaard);
+      expect(s.regels.first.speler.lidId, 'b');
+      expect(s.uitleg.first.op, Beslissing.laatste9);
     });
 
     test('laatste hole vooraan', () {
@@ -125,13 +221,17 @@ void main() {
       expect(s.uitleg.first.op, Beslissing.handicap);
     });
 
-    test('opgeslagen en weer gelezen; oud document = standaard', () {
+    test('opgeslagen en weer gelezen; oud document = oude volgorde', () {
       final r = testRonde([testSpeler('a')]).copyWith(
           beslissers: [Beslissing.laatste9, Beslissing.handicap]);
       expect(Ronde.fromJson(r.id, r.toJson()).beslissers,
           [Beslissing.laatste9, Beslissing.handicap]);
+      // Een nieuwe ronde bewaart de volgorde altijd expliciet.
+      expect(testRonde([testSpeler('a')]).toJson()['beslissers'],
+          [for (final b in kBeslissersStandaard) b.name]);
+      // Opgeslagen vóór v1.2.2 (zonder veld): uitslag blijft 3 › 6 › 9.
       final oud = r.toJson()..remove('beslissers');
-      expect(Ronde.fromJson(r.id, oud).beslissers, Beslissing.values);
+      expect(Ronde.fromJson(r.id, oud).beslissers, kBeslissersOud);
     });
   });
 

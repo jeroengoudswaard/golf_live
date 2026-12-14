@@ -51,6 +51,7 @@ class LeaderboardScherm extends StatelessWidget {
               KopBand(
                 child: Kop(
                   titel: s.leaderboard,
+                  terug: () => naarStart(context),
                   sub: Text(sub),
                   rechts: Row(mainAxisSize: MainAxisSize.min, children: [
                     if (betalen)
@@ -66,13 +67,16 @@ class LeaderboardScherm extends StatelessWidget {
               const SizedBox(height: 12),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 28),
-                child: Row(children: [
-                  Expanded(
-                      child: Text(s.speler,
-                          style: TextStyle(color: AppKleuren.tekstMos(d)))),
-                  Text(r.inleg > 0 ? s.plusMinPrijs : s.plusMin,
-                      style: TextStyle(color: AppKleuren.tekstMos(d))),
-                ]),
+                child: stand.leeg
+                    ? Text(s.nogGeenScores,
+                        style: TextStyle(color: AppKleuren.tekstMos(d)))
+                    : Row(children: [
+                        Expanded(
+                            child: Text(s.speler,
+                                style: TextStyle(color: AppKleuren.tekstMos(d)))),
+                        Text(r.inleg > 0 ? s.plusMinPrijs : s.plusMin,
+                            style: TextStyle(color: AppKleuren.tekstMos(d))),
+                      ]),
               ),
               const SizedBox(height: 6),
               Expanded(
@@ -126,6 +130,16 @@ class LeaderboardScherm extends StatelessWidget {
                             color: AppKleuren.tekstZacht(d),
                             fontSize: AppMaten.fsBasis)),
                   ]),
+                ),
+              if (!r.open)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: PrimaryButton(
+                    donker: d,
+                    breed: true,
+                    tekst: s.klaar,
+                    onPressed: () => naarStart(context),
+                  ),
                 ),
             ],
           ),
@@ -196,16 +210,23 @@ class _Regel extends StatelessWidget {
     final d = context.donker;
     final r = live.ronde!;
     final aantal = r.holeNummers.length;
+    // Nog niet begonnen: alleen de naam (en eventueel "gestopt").
+    final begonnen = regel.begonnen;
     final delen = <String>[
-      r.vorm == Vorm.stableford ? s.puntenN(regel.punten) : s.slagenN(regel.bruto),
+      if (begonnen)
+        r.vorm == Vorm.stableford ? s.puntenN(regel.punten) : s.slagenN(regel.bruto),
       if (regel.gestopt != null)
         s.gestoptNa(regel.gestopt!.naHole)
-      else if (r.open && regel.gespeeld < aantal)
+      else if (begonnen && r.open && regel.gespeeld < aantal)
         s.naHole1(regel.gespeeld),
       if (!regel.deelnemer) s.geenPrijs,
     ];
     final ik = regel.speler.lidId == live.mijnLidId;
-    final tp = regel.nr ? s.nr : plusMin(regel.tegenPar);
+    final tp = !begonnen
+        ? ''
+        : regel.nr
+            ? s.nr
+            : plusMin(regel.tegenPar);
     return Material(
       color: AppKleuren.kaart(d),
       shape: RoundedRectangleBorder(
@@ -255,10 +276,11 @@ class _Regel extends StatelessWidget {
                                 : AppKleuren.tekstZacht(d),
                             fontSize: AppMaten.fsGroot,
                             fontWeight: FontWeight.w700)),
-                    Text(delen.join(' · '),
-                        style: TextStyle(
-                            color: AppKleuren.tekstMos(d),
-                            fontSize: AppMaten.fsBasis)),
+                    if (delen.isNotEmpty)
+                      Text(delen.join(' · '),
+                          style: TextStyle(
+                              color: AppKleuren.tekstMos(d),
+                              fontSize: AppMaten.fsBasis)),
                   ],
                 ),
               ),

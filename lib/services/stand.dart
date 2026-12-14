@@ -36,8 +36,12 @@ class StandRegel {
     required this.beslissers,
   });
 
-  /// Kan winnen: doet mee om de prijzen en heeft geen NR.
-  bool get kanWinnen => deelnemer && !nr;
+  /// Heeft iets dat meetelt: een score, of gestopt met aangevulde holes.
+  /// Wie nog niet begonnen is, staat onderaan zonder plaats, +/− of prijs.
+  bool get begonnen => geteld > 0;
+
+  /// Kan winnen: doet mee om de prijzen, heeft geen NR en is begonnen.
+  bool get kanWinnen => deelnemer && !nr && begonnen;
 }
 
 class GelijkeStand {
@@ -66,6 +70,9 @@ class Stand {
     required this.alleBinnen,
     required this.uitleg,
   });
+
+  /// Nog niemand heeft een score: alleen namen en "Nog geen scores".
+  bool get leeg => !regels.any((r) => r.begonnen);
 
   List<String> get winnaars =>
       [for (final r in regels) if (r.plaats == 1) r.speler.naam];
@@ -143,13 +150,18 @@ Stand berekenStand(Ronde ronde, Map<String, SpelerScores> scores) {
     ));
   }
 
-  // Volgorde: wie kan winnen, dan NR (deelnemer), dan niet-deelnemers.
-  // Meer punten wint; bij de handicap wint de laagste PH.
+  // Volgorde: wie kan winnen, dan NR (deelnemer), dan niet-deelnemers, dan
+  // wie nog niet begonnen is. Meer punten wint; bij de handicap wint de
+  // laagste PH.
   int vergelijkOp(Beslissing k, StandRegel a, StandRegel b) =>
       k == Beslissing.handicap
           ? a.beslissers[k]!.compareTo(b.beslissers[k]!)
           : b.beslissers[k]!.compareTo(a.beslissers[k]!);
-  int groep(StandRegel r) => r.kanWinnen ? 0 : (r.deelnemer ? 1 : 2);
+  int groep(StandRegel r) => !r.begonnen
+      ? 3
+      : r.kanWinnen
+          ? 0
+          : (r.deelnemer ? 1 : 2);
   int vergelijkPrestatie(StandRegel a, StandRegel b) {
     var c = a.tegenPar.compareTo(b.tegenPar);
     if (c != 0) return c;
@@ -205,9 +217,11 @@ Stand berekenStand(Ronde ronde, Map<String, SpelerScores> scores) {
       i = j + 1;
     }
     // Niet uit te keren (te weinig spelers zonder NR): terug naar iedereen.
+    // Zolang er deelnemers nog niet begonnen zijn, is dat nog niet bekend.
     final rest = pot - uitgekeerd;
-    if (rest > 0) {
-      final terug = regels.where((r) => r.deelnemer).toList();
+    final terug = regels.where((r) => r.deelnemer).toList();
+    final wachten = ronde.open && terug.any((r) => !r.begonnen);
+    if (rest > 0 && !wachten) {
       final delen = verdeelCenten(rest, terug.length);
       for (var k = 0; k < terug.length; k++) {
         terug[k].prijs += delen[k];

@@ -6,8 +6,8 @@ import '../../theme/app_theme.dart';
 import '../../widgets/golf_widgets.dart';
 
 /// Holes invullen: 1–9 / 10–18, per hole par (3/4/5) en SI.
-/// SI kies je uit de nog vrije nummers; daarna springt de selectie naar de
-/// volgende hole. Opslaan kan pas als elk nummer precies één keer is gebruikt.
+/// SI kies je uit de nog vrije nummers; een gebruikt (grijs) nummer wisselt
+/// de twee holes om. Daarna springt de selectie naar de volgende hole. Opslaan kan pas als elk nummer precies één keer is gebruikt.
 /// Par en SI gelden voor heren én dames, tenzij "Dames anders" aan staat;
 /// dan krijgen de dames een eigen set (lege hole = gelijk aan heren).
 /// Er is geen SI per teekleur.
@@ -21,9 +21,9 @@ class HolesScherm extends StatefulWidget {
 
 class _HolesSchermState extends State<HolesScherm> {
   late final List<int> _par = [for (final h in _volledig) h.par];
-  late final List<int> _si = [for (final h in _volledig) h.si];
+  late List<int> _si = [for (final h in _volledig) h.si];
   late final List<int?> _parD = [for (final h in _volledig) h.parDames];
-  late final List<int?> _siD = [for (final h in _volledig) h.siDames];
+  late List<int?> _siD = [for (final h in _volledig) h.siDames];
   late bool _damesAnders = !_damesLeeg;
   bool _dames = false; // nu de damesset bewerken (alleen als _damesAnders)
   bool _achter = false;
@@ -43,12 +43,13 @@ class _HolesSchermState extends State<HolesScherm> {
     return siCompleet([for (var i = 0; i < 18; i++) _siD[i] ?? _si[i]]);
   }
 
+  /// Een vrij nummer, of een gebruikt nummer: dan wisselen de twee holes om.
   void _kiesSi(int si) {
     setState(() {
       if (_dames) {
-        _siD[_gekozen] = si;
+        _siD = metSi(_siD, _gekozen, si);
       } else {
-        _si[_gekozen] = si;
+        _si = metSi(_si, _gekozen, si);
       }
       if (_gekozen < 17) {
         _gekozen++;
@@ -226,7 +227,8 @@ class _HolesSchermState extends State<HolesScherm> {
                       ),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(AppMaten.radiusKlein),
-                        onTap: gebruikt.contains(n) ? null : () => _kiesSi(n),
+                        // Gebruikt (grijs) blijft tikbaar: wisselen.
+                        onTap: () => _kiesSi(n),
                         child: Center(
                           child: Text('$n',
                               style: TextStyle(

@@ -176,6 +176,17 @@ class BaanHole {
 bool siCompleet(List<int> si) =>
     si.length == 18 && si.toSet().length == 18 && si.every((s) => s >= 1 && s <= 18);
 
+/// Hole [i] krijgt SI [si]. Had een andere hole dat nummer al, dan krijgt
+/// die de oude waarde van hole [i] (de twee wisselen om; was hole [i] nog
+/// leeg, dan wordt de andere leeg).
+List<T> metSi<T extends int?>(List<T> lijst, int i, T si) {
+  final uit = [...lijst];
+  final j = uit.indexOf(si);
+  if (j >= 0 && j != i) uit[j] = uit[i];
+  uit[i] = si;
+  return uit;
+}
+
 /// golfBanen/{baanId}.
 class Baan {
   final String id;
@@ -362,9 +373,29 @@ class Uitslag {
       gesloten: _int(j['gesloten']));
 }
 
-/// Beslisregels bij gelijke stand. Standaard in deze volgorde; de organisator
-/// kan per ronde de volgorde wijzigen en regels uitzetten.
+/// Beslisregels bij gelijke stand. De organisator kan per ronde de volgorde
+/// wijzigen en regels uitzetten.
 enum Beslissing { laatste3, laatste6, laatste9, laatsteHole, handicap }
+
+/// Standaardvolgorde: 9 › 6 › 3 › laatste hole › PH (R&A, Committee
+/// Procedures 5A(6)).
+const kBeslissersStandaard = [
+  Beslissing.laatste9,
+  Beslissing.laatste6,
+  Beslissing.laatste3,
+  Beslissing.laatsteHole,
+  Beslissing.handicap,
+];
+
+/// Volgorde tot v1.2.1 (3 › 6 › 9). Geldt voor een opgeslagen ronde zonder
+/// `beslissers`, zodat een oude uitslag niet verandert.
+const kBeslissersOud = [
+  Beslissing.laatste3,
+  Beslissing.laatste6,
+  Beslissing.laatste9,
+  Beslissing.laatsteHole,
+  Beslissing.handicap,
+];
 
 /// golfGroepen/{groepId}/rondes/{rondeId}.
 class Ronde {
@@ -405,7 +436,7 @@ class Ronde {
     required this.spelers,
     this.uitslag,
     this.wieBetaalt = true,
-    this.beslissers = Beslissing.values,
+    this.beslissers = kBeslissersStandaard,
   });
 
   bool get open => status == 'open';
@@ -500,7 +531,7 @@ class Ronde {
                 for (final b in Beslissing.values)
                   if (b.name == n) b
             ]
-          : Beslissing.values,
+          : kBeslissersOud,
     );
   }
 }

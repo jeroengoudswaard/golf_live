@@ -67,10 +67,13 @@ class KopBand extends StatelessWidget {
 }
 
 class Kop extends StatelessWidget {
-  const Kop({super.key, required this.titel, this.sub, this.rechts});
+  const Kop({super.key, required this.titel, this.sub, this.rechts, this.terug});
   final String titel;
   final Widget? sub;
   final Widget? rechts;
+
+  /// Terugpijl links van de titel (schermen binnen een ronde).
+  final VoidCallback? terug;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +82,17 @@ class Kop extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        if (terug != null)
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: IconButton(
+              tooltip: context.s.terug,
+              onPressed: terug,
+              visualDensity: VisualDensity.compact,
+              icon: Icon(Icons.arrow_back,
+                  color: band ? AppKleuren.opKop : AppKleuren.tekst(d)),
+            ),
+          ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,6 +352,10 @@ class Label extends StatelessWidget {
                 fontWeight: FontWeight.w600)),
       );
 }
+
+/// Uit een ronde terug naar het startscherm.
+void naarStart(BuildContext context) =>
+    Navigator.of(context).popUntil((r) => r.isFirst);
 
 /// Balk van een subscherm: hetzelfde blauwe verloop als de kopband.
 class GolfAppBar extends AppBar {

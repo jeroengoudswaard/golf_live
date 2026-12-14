@@ -186,8 +186,10 @@ Standaardvolgorde hieronder. De organisator (maker of beheerder) kan per ronde
 bij het opzetten of aanpassen de volgorde slepen en regels uitvinken (tegel
 "Gelijke stand", sheet met vinkjes en sleepgrepen). Opgeslagen als
 `beslissers` in de ronde: de actieve regels in volgorde (`laatste3`,
-`laatste6`, `laatste9`, `laatsteHole`, `handicap`); ontbreekt het veld, dan
-geldt de standaard. Alles uit: plaats delen.
+`laatste6`, `laatste9`, `laatsteHole`, `handicap`). Een nieuwe ronde slaat
+het veld altijd op. Ontbreekt het (ronde van vóór v1.2.2), dan geldt de oude
+volgorde 3 › 6 › 9 › laatste hole › PH, zodat die uitslag niet verandert.
+Alles uit: plaats delen.
 1. Meeste punten op de laatste 9 holes (bij 18: hole 10–18).
 2. Laatste 6. 3. Laatste 3. 4. Laatste hole.
 5. Laagste playing handicap.
@@ -305,10 +307,16 @@ Ontwerpregel: niets tonen zonder functie op dat moment, elk gegeven één keer,
 7. Leaderboard: plaats, naam, daaronder punten (of bruto), +/−, prijs.
    Tijdens de ronde "voorlopig" en per speler "na n holes". Geen flightnummer.
    Uitleg onderaan als een gelijke stand beslist is.
+   Wie nog niets heeft dat meetelt (geen score; een gestopte deelnemer telt
+   wel), staat onderaan met alleen de naam: geen plaats, +/− of prijs. De
+   rest van de pot gaat tijdens de ronde pas terug als iedereen begonnen is.
+   Heeft nog niemand een score: alleen namen en "Nog geen scores".
+   Leaderboard, Invoeren en Meer binnen een ronde hebben een terugpijl
+   linksboven naar het startscherm.
 8. Afsluiten: zijn van alle spelers die niet gestopt zijn alle scores binnen,
    dan krijgt het leaderboard voor de maker en beheerder de hoofdknop
    "Ronde afsluiten" met "Daarna kan niemand meer scores wijzigen." Daarna
-   "Eindstand".
+   "Eindstand", met onderaan de hoofdknop "Klaar" naar het startscherm.
 9. Meer: taal, thema, "Deze ronde" (Wie betaalt wie, vanuit een ronde),
    Groep (wisselen bij meer groepen, "Nieuwe groep"), "Verschillende tees",
    "Mijn handicap", account; voor de beheerder: playing handicap (95/100%),
@@ -317,8 +325,9 @@ Ontwerpregel: niets tonen zonder functie op dat moment, elk gegeven één keer,
 10. Holes invullen (beheerder): 1–9 / 10–18, per hole par (3/4/5) en SI.
     Par en SI gelden voor heren én dames. Alleen als de schakelaar "Dames
     anders" aan staat, verschijnt Heren/Dames en krijgen de dames een eigen
-    set. Er is geen SI per teekleur. SI kies je uit de nog vrije nummers 1–18; daarna springt de selectie
-    naar de volgende hole. Opslaan kan pas als elk nummer precies één keer is
+    set. Er is geen SI per teekleur. SI kies je uit de nog vrije nummers 1–18; een
+    gebruikt (grijs) nummer blijft tikbaar en wisselt de twee holes om. Daarna
+    springt de selectie naar de volgende hole. Opslaan kan pas als elk nummer precies één keer is
     gebruikt. Een lege dameshole = gelijk aan heren. Een ronde kan niet starten op een
     baan zonder complete par/SI.
 
@@ -389,20 +398,20 @@ dit voor: werk die tekst dan bij. Vink af wat klaar is.
 `flutter analyze` en `flutter test` blijven schoon.
 
 ### Fouten
-- [ ] Geen weg terug uit een ronde (alleen de terugknop van Android): terugpijl
+- [x] Geen weg terug uit een ronde (alleen de terugknop van Android): terugpijl
   linksboven in de koppen van Leaderboard, Invoeren en Meer binnen een ronde.
   Bij een afgesloten ronde onder het leaderboard de hoofdknop "Klaar" naar het
   startscherm. Widgettest voor beide.
-- [ ] Spelers met 0 gespeelde holes tellen als E en komen boven spelers die op
+- [x] Spelers met 0 gespeelde holes tellen als E en komen boven spelers die op
   + staan, ook voor de voorlopige prijzen. Zet ze onderaan, zonder plaats, +/−
   of prijs. Heeft nog niemand een score: alleen namen en "Nog geen scores".
   Een gestopte speler die meedoet om de prijzen blijft gewoon meetellen. Met test.
-- [ ] Holes invullen: als alles is ingevuld zijn alle andere SI-nummers grijs,
+- [x] Holes invullen: als alles is ingevuld zijn alle andere SI-nummers grijs,
   dus corrigeren kan niet. Tikken op een gebruikt nummer wisselt de twee holes
   om. Met test.
 
 ### Gelijke stand
-- [ ] Standaardvolgorde wordt 9 › 6 › 3 › laatste hole › PH (was 3 › 6 › 9).
+- [x] Standaardvolgorde wordt 9 › 6 › 3 › laatste hole › PH (was 3 › 6 › 9).
   Bestaande rondes houden hun oude uitslag: heeft zo'n ronde geen
   `beslissers`, dan geldt daarvoor nog de oude volgorde, of sla die eerst op.
   Pas tekst, samenvatting en tests aan.

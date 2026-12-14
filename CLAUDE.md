@@ -188,10 +188,12 @@ bij het opzetten of aanpassen de volgorde slepen en regels uitvinken (tegel
 `beslissers` in de ronde: de actieve regels in volgorde (`laatste3`,
 `laatste6`, `laatste9`, `laatsteHole`, `handicap`); ontbreekt het veld, dan
 geldt de standaard. Alles uit: plaats delen.
-1. Meeste punten op de laatste 3 holes (bij 18: hole 16–18).
-2. Laatste 6. 3. Laatste 9. 4. Laatste hole.
+1. Meeste punten op de laatste 9 holes (bij 18: hole 10–18).
+2. Laatste 6. 3. Laatste 3. 4. Laatste hole.
 5. Laagste playing handicap.
 6. Ook dan gelijk: plaats delen en de prijzen van die plaatsen samen verdelen.
+
+De volgorde 9-6-3-1 is die van de R&A (Committee Procedures 5A(6)).
 
 Bij 9 holes tellen de laatste holes van die 9. Tijdens de ronde is de stand
 voorlopig; definitief als alle scores binnen zijn en de ronde is afgesloten.
@@ -380,6 +382,79 @@ Meer > "Verschillende tees", per telefoon, standaard uit.
 7. PWA publiceren op jeroengoudswaard.github.io (zoals Gym Tracker).
 
 Klaar per stap: `flutter analyze` en `flutter test` schoon.
+
+## Reviewpunten (14-12-2026, schermen van v1.2.1)
+Nog te doen, in deze volgorde. Waar dit afwijkt van de tekst hierboven, gaat
+dit voor: werk die tekst dan bij. Vink af wat klaar is.
+`flutter analyze` en `flutter test` blijven schoon.
+
+### Fouten
+- [ ] Geen weg terug uit een ronde (alleen de terugknop van Android): terugpijl
+  linksboven in de koppen van Leaderboard, Invoeren en Meer binnen een ronde.
+  Bij een afgesloten ronde onder het leaderboard de hoofdknop "Klaar" naar het
+  startscherm. Widgettest voor beide.
+- [ ] Spelers met 0 gespeelde holes tellen als E en komen boven spelers die op
+  + staan, ook voor de voorlopige prijzen. Zet ze onderaan, zonder plaats, +/−
+  of prijs. Heeft nog niemand een score: alleen namen en "Nog geen scores".
+  Een gestopte speler die meedoet om de prijzen blijft gewoon meetellen. Met test.
+- [ ] Holes invullen: als alles is ingevuld zijn alle andere SI-nummers grijs,
+  dus corrigeren kan niet. Tikken op een gebruikt nummer wisselt de twee holes
+  om. Met test.
+
+### Gelijke stand
+- [ ] Standaardvolgorde wordt 9 › 6 › 3 › laatste hole › PH (was 3 › 6 › 9).
+  Bestaande rondes houden hun oude uitslag: heeft zo'n ronde geen
+  `beslissers`, dan geldt daarvoor nog de oude volgorde, of sla die eerst op.
+  Pas tekst, samenvatting en tests aan.
+
+### Slagencorrectie per deelnemer
+- [ ] De beheerder (niet de maker als die geen beheerder is) kan per deelnemer
+  0, 1 of 2 slagen van de playing handicap aftrekken. Met de hand, nooit
+  automatisch (gebruik: winnaar en nummer 2 van de vorige keer).
+  - Plek: sheet "Tees en playing handicaps", − / + per speler. Ook te openen
+    als "Verschillende tees" uit staat, en later via "Ronde aanpassen" tot de
+    ronde is afgesloten.
+  - Geldt alleen voor die ronde. De HI van het lid verandert niet.
+  - Apart opslaan per speler in de ronde (`correctie`), aftrekken na de
+    allowance. De gecorrigeerde PH telt voor slagen per hole, punten, maximum
+    en de gelijke-standregel.
+  - Zichtbaar voor iedereen: "PH 6 (−2)" in de sheet en op de scorekaart.
+  - In de rules: alleen een beheerder mag `correctie` wijzigen.
+  - Tests voor de berekening en de rechten.
+
+### Ronde opzetten en flights
+- [ ] De inlegkaart valt half achter "Start ronde": zorg dat hij helemaal
+  zichtbaar is of duidelijk te scrollen. Zet "Gelijke stand" onder Inleg
+  (blijft per ronde instelbaar).
+- [ ] "Verschillende tees" uit: voeg "Tee" en "Tees en playing handicaps" samen,
+  bv. "Geel · Heren · PH 8–24".
+- [ ] Flights: namen nooit afkappen ("Jeroen Goudsw…"); spelers onder elkaar in
+  één kolom.
+- [ ] Spelers kiezen: ruimte tussen de kopband en het zoekveld; knop "Zelfde
+  als vorige keer".
+
+### Invoeren en scorekaart
+- [ ] Het stipje voor een extra slag naast de naam, niet eronder.
+- [ ] "Stableford" uit de kop. "Live" alleen tonen als er iets aan de hand is
+  (offline, versturen).
+- [ ] "Speler stopt" als tekstlink in plaats van een grote knop.
+- [ ] Kolomkop "Holes" wordt "Hole".
+
+### Eindstand en betalen
+- [ ] Kop van de eindstand met baan en datum: "Eindstand · Leeuwenbergh · 14 dec".
+- [ ] "Wie betaalt wie": jouw betaling bovenaan, daaronder alleen die van
+  anderen; dezelfde betaling nooit twee keer.
+
+### Banen en Meer
+- [ ] Banenlijst: alleen melden wat niet compleet is (niet "Par en SI compleet").
+- [ ] Baanscherm: titel "Baan" (de naam staat in het veld eronder, niet afkappen).
+- [ ] Tees onder twee kopjes, Heren en Dames; par één keer; kleurnaam met
+  hoofdletter.
+- [ ] Meer: "Mijn handicap" bovenaan, Taal en Thema onderaan.
+- [ ] Meer: e-mailadres niet midden in het woord afbreken (kleiner).
+
+Nog niet bekeken: startscherm, inloggen, leden, "Speler stopt", donker thema,
+strokeplay. De Firestore-rules zijn ook nog niet nagekeken.
 
 ## Niet in versie 1
 Matchplay/teams, GPS, gasten zonder account, handicap bijwerken, historie-statistiek.

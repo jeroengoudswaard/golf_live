@@ -38,7 +38,7 @@ Werknaam "Golf Live", repo `golf_live`.
 - LET OP: een project heeft één set security rules. Haal eerst de huidige rules
   uit de Firebase-console, voeg de golf-regels toe en publiceer het geheel.
   Nooit een los rules-bestand uit deze repo deployen.
-- Firestore offline persistence aan (ook web): invoer werkt zonder bereik en
+- Firestore offline persistence aan (ook web, daar met één tabblad): invoer werkt zonder bereik en
   synct later.
 
 ## Groepen
@@ -513,12 +513,16 @@ Aanpak, in deze volgorde:
     alleen fouten tijdens het starten; een fout die de offline-opslag pas
     later geeft (bij het eerste lezen) valt hier niet onder.
 - [ ] Hoofdverdachte: Firestore-persistence op web. Nu
-  `persistenceEnabled: true` met `WebPersistentMultipleTabManager()` en
+  `persistenceEnabled: true` met (tot v1.2.3) `WebPersistentMultipleTabManager()` en
   `CACHE_SIZE_UNLIMITED` (IndexedDB, meerdere tabbladen). Safari gaat hier
   vaker op de fout (privétabblad, Lockdown-modus, IndexedDB-verbinding
   verbroken). Voorstel: `persistenceEnabled: !kIsWeb`. Gevolg: op web geen
   offline-invoer; op Android blijft die werken. Kies daarna bewust of dat
   acceptabel is, of probeer eerst `WebPersistentSingleTabManager`.
+  - Stap 1 (gekozen, 22-12-2026): `WebPersistentSingleTabManager()`. De
+    offline-invoer blijft; alleen het eerste tabblad krijgt de opslag, een
+    tweede tabblad tegelijk niet. Blijft het wit bij Karl, dan
+    `persistenceEnabled: !kIsWeb`.
 - [x] Optioneel: in `web/index.html` een `window.onerror` die de melding in de
   pagina schrijft, voor fouten vóór het starten van Flutter.
   - Gedaan: `error` en `unhandledrejection`, met de browserversie erbij;

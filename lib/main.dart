@@ -38,11 +38,12 @@ Future<GolfRepo> _startFirebase() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final db = FirebaseFirestore.instance;
   // Offline persistence (ook op web): invoer werkt zonder bereik en synct
-  // later. Meerdere tabbladen tegelijk mogen.
+  // later. Op web met één tabblad tegelijk: de synchronisatie tussen
+  // tabbladen (multi-tab) verdachten we van het witte scherm in Safari.
   db.settings = const Settings(
     persistenceEnabled: true,
     cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-    webPersistentTabManager: WebPersistentMultipleTabManager(),
+    webPersistentTabManager: WebPersistentSingleTabManager(),
   );
   if (kEmulator) {
     final host = kIsWeb ? 'localhost' : '10.0.2.2';

@@ -43,6 +43,41 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <!--
+    Fouten vóór Flutter op het scherm staat (bv. in Safari) zouden een wit
+    scherm geven. Zolang er nog geen <flutter-view> is, schrijven we de
+    melding in de pagina, zodat iemand er een screenshot van kan sturen.
+  -->
+  <script>
+    (function () {
+      function toon(tekst) {
+        if (document.querySelector('flutter-view')) return;
+        var vak = document.getElementById('startfout');
+        if (!vak) {
+          vak = document.createElement('pre');
+          vak.id = 'startfout';
+          vak.style.cssText = 'position:fixed;left:0;right:0;top:0;margin:0;' +
+            'padding:20px;white-space:pre-wrap;word-break:break-word;' +
+            'font:14px monospace;background:#fff;color:#000;z-index:9999;' +
+            'max-height:100%;overflow:auto;-webkit-user-select:text;user-select:text';
+          var nl = (navigator.language || '').toLowerCase().indexOf('nl') === 0;
+          vak.textContent = (nl
+            ? 'Golf Live kon niet starten. Maak een screenshot en stuur die naar de beheerder.'
+            : 'Golf Live could not start. Take a screenshot and send it to the admin.') +
+            '\n\n' + navigator.userAgent + '\n';
+          document.body.appendChild(vak);
+        }
+        vak.textContent += '\n' + tekst;
+      }
+      window.addEventListener('error', function (e) {
+        toon((e.message || 'Error') + (e.filename ? '\n' + e.filename + ':' + e.lineno : ''));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e.reason;
+        toon('Promise: ' + (r && (r.stack || r.message) || r));
+      });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

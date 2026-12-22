@@ -6,10 +6,15 @@ import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'firebase_options.dart';
+import 'screens/start_fout_scherm.dart';
 import 'services/auth_service.dart';
 import 'services/demo_data.dart';
 import 'services/firestore_repo.dart';
 import 'services/repo.dart';
+
+/// Hoe lang het starten van Firebase mag duren. Hangt het (bv. de
+/// offline-opslag in Safari), dan liever een melding dan een wit scherm.
+const _startTijd = Duration(seconds: 20);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,6 +22,19 @@ Future<void> main() async {
     runApp(GolfLiveApp(repo: demoRepo(), demoEmail: kDemoEmail));
     return;
   }
+  // Gaat het starten mis, dan blijft het scherm anders wit: toon de fout.
+  final GolfRepo repo;
+  try {
+    repo = await _startFirebase().timeout(_startTijd);
+  } catch (e, st) {
+    debugPrint('Start mislukt: $e\n$st');
+    runApp(StartFoutApp(fout: e, stack: st));
+    return;
+  }
+  runApp(GolfLiveApp(repo: repo));
+}
+
+Future<GolfRepo> _startFirebase() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final db = FirebaseFirestore.instance;
   // Offline persistence (ook op web): invoer werkt zonder bereik en synct
@@ -31,6 +49,5 @@ Future<void> main() async {
     db.useFirestoreEmulator(host, 8080);
     await FirebaseAuth.instance.useAuthEmulator(host, 9099);
   }
-  final GolfRepo repo = FirestoreRepo(db);
-  runApp(GolfLiveApp(repo: repo));
+  return FirestoreRepo(db);
 }

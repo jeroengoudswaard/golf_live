@@ -14,6 +14,10 @@ class AppStrings {
   String _t(String nl, String en) => this.nl ? nl : en;
 
   // ── Algemeen ──────────────────────────────────────────────────────────────
+  String get startMislukt => _t('Golf Live kon niet starten', 'Golf Live could not start');
+  String get startMisluktUitleg => _t(
+      'Maak een screenshot van dit scherm en stuur die naar de beheerder.',
+      'Take a screenshot of this screen and send it to the admin.');
   String get appNaam => 'Golf Live';
   String get annuleren => _t('Annuleren', 'Cancel');
   String get opslaan => _t('Opslaan', 'Save');

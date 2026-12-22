@@ -503,11 +503,15 @@ Een groepslid (Karl) ziet een wit scherm in Safari zelf (niet als app op het
 beginscherm). Oorzaak niet bevestigd; ik kon het niet in Safari draaien.
 Aanpak, in deze volgorde:
 
-- [ ] `main()` in `lib/main.dart` in een `try/catch` zetten. Nu wordt `runApp`
+- [x] `main()` in `lib/main.dart` in een `try/catch` zetten. Nu wordt `runApp`
   pas aangeroepen na `await Firebase.initializeApp(...)`; gaat daar iets mis,
   dan blijft het scherm wit. In de `catch` een `MaterialApp` met
   `SelectableText` van de foutmelding tonen, zodat Karl er een screenshot van
   kan sturen.
+  - Gedaan: `StartFoutApp` (`screens/start_fout_scherm.dart`, getest), met
+    een timeout van 20 s op het starten (hangen = ook een melding). Vangt
+    alleen fouten tijdens het starten; een fout die de offline-opslag pas
+    later geeft (bij het eerste lezen) valt hier niet onder.
 - [ ] Hoofdverdachte: Firestore-persistence op web. Nu
   `persistenceEnabled: true` met `WebPersistentMultipleTabManager()` en
   `CACHE_SIZE_UNLIMITED` (IndexedDB, meerdere tabbladen). Safari gaat hier
@@ -515,8 +519,10 @@ Aanpak, in deze volgorde:
   verbroken). Voorstel: `persistenceEnabled: !kIsWeb`. Gevolg: op web geen
   offline-invoer; op Android blijft die werken. Kies daarna bewust of dat
   acceptabel is, of probeer eerst `WebPersistentSingleTabManager`.
-- [ ] Optioneel: in `web/index.html` een `window.onerror` die de melding in de
+- [x] Optioneel: in `web/index.html` een `window.onerror` die de melding in de
   pagina schrijft, voor fouten vóór het starten van Flutter.
+  - Gedaan: `error` en `unhandledrejection`, met de browserversie erbij;
+    alleen zolang er nog geen `<flutter-view>` is.
 - [ ] Controleren: de release-build (`release.yml`) bouwt met
   `flutter build web --release --base-href /golf-live/app/`, dus zonder
   `--wasm`. Zo laten; de wasm-build is op Safari minder betrouwbaar.

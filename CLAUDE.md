@@ -498,5 +498,45 @@ dit voor: werk die tekst dan bij. Vink af wat klaar is.
 Nog niet bekeken: startscherm, inloggen, leden, "Speler stopt", donker thema,
 strokeplay. De Firestore-rules zijn ook nog niet nagekeken.
 
+## Wit scherm op iOS Safari (gemeld 22-12-2026)
+Een groepslid (Karl) ziet een wit scherm in Safari zelf (niet als app op het
+beginscherm). Oorzaak niet bevestigd; ik kon het niet in Safari draaien.
+Aanpak, in deze volgorde:
+
+- [ ] `main()` in `lib/main.dart` in een `try/catch` zetten. Nu wordt `runApp`
+  pas aangeroepen na `await Firebase.initializeApp(...)`; gaat daar iets mis,
+  dan blijft het scherm wit. In de `catch` een `MaterialApp` met
+  `SelectableText` van de foutmelding tonen, zodat Karl er een screenshot van
+  kan sturen.
+- [ ] Hoofdverdachte: Firestore-persistence op web. Nu
+  `persistenceEnabled: true` met `WebPersistentMultipleTabManager()` en
+  `CACHE_SIZE_UNLIMITED` (IndexedDB, meerdere tabbladen). Safari gaat hier
+  vaker op de fout (privétabblad, Lockdown-modus, IndexedDB-verbinding
+  verbroken). Voorstel: `persistenceEnabled: !kIsWeb`. Gevolg: op web geen
+  offline-invoer; op Android blijft die werken. Kies daarna bewust of dat
+  acceptabel is, of probeer eerst `WebPersistentSingleTabManager`.
+- [ ] Optioneel: in `web/index.html` een `window.onerror` die de melding in de
+  pagina schrijft, voor fouten vóór het starten van Flutter.
+- [ ] Controleren: de release-build (`release.yml`) bouwt met
+  `flutter build web --release --base-href /golf-live/app/`, dus zonder
+  `--wasm`. Zo laten; de wasm-build is op Safari minder betrouwbaar.
+- [ ] Controleren: regex met lookbehind (`(?<=` / `(?<!`) in `lib/` geeft op
+  iOS lager dan 16.4 een wit scherm. Op dit moment komt dat niet voor.
+
+Inloggen is geen oorzaak: `AuthService.meldAan()` gebruikt op web al
+`signInWithPopup`. Een Safari-melding "Unable to process request due to missing
+initial state" komt van `signInWithRedirect` en dus niet uit deze code; waarschijnlijk
+een oude, gecachte versie. Karl: websitegegevens voor de site wissen
+(Instellingen, Safari, Geavanceerd, Websitegegevens) en opnieuw openen.
+
+Als `signInWithPopup` op iOS toch problemen geeft, is de robuuste oplossing de
+auth-handler op eigen domein: `authDomain` in `lib/firebase_options.dart`
+(nu `strokes-gained-91d78.firebaseapp.com`) op het eigen domein zetten en
+`/__/auth/*` doorsturen naar Firebase. Dat kan niet op GitHub Pages
+(`jeroengoudswaard.github.io`), want daar zijn geen proxy-regels. Alleen nodig
+als de popup niet werkt; Firebase Hosting is dan de uitweg.
+
+Gevraagd van Karl: iOS-versie, en of het in een privétabblad wel werkt.
+
 ## Niet in versie 1
 Matchplay/teams, GPS, gasten zonder account, handicap bijwerken, historie-statistiek.

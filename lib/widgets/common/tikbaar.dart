@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 /// Gedeelde tikbare wrapper (overgenomen uit Gym Tracker / Strokes Gained): minimaal 48×48

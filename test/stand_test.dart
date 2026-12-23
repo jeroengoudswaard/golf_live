@@ -57,11 +57,11 @@ void main() {
         expect(x.plaats, isNull);
         expect(x.prijs, 0);
       }
-      // 4 deelnemers: € 10 en € 10; a en b krijgen de voorlopige prijzen.
+      // 4 deelnemers: € 15 en € 5; a en b krijgen de voorlopige prijzen.
       expect(s.regels[0].plaats, 1);
       expect(s.regels[1].plaats, 2);
-      expect(s.regels[0].prijs, 1000);
-      expect(s.regels[1].prijs, 1000);
+      expect(s.regels[0].prijs, 1500);
+      expect(s.regels[1].prijs, 500);
       expect(s.pot, 2000);
       expect(s.leeg, isFalse);
     });

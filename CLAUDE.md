@@ -241,7 +241,7 @@ voorlopig; definitief als alle scores binnen zijn en de ronde is afgesloten.
 | Spelers | 1e | 2e | 3e |
 |---|---|---|---|
 | 3 | 10 | 5 | – |
-| 4 | 10 | 10 | – |
+| 4 | 15 | 5 | – |
 | 5 | 15 | 10 | – |
 | 6 | 15 | 10 | 5 |
 | 7 | 20 | 10 | 5 |

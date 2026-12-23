@@ -54,6 +54,7 @@ void main() {
 
     test('tabel uit CLAUDE.md', () {
       expect(verdelingInEuro(3), [10, 5]);
+      expect(verdelingInEuro(4), [15, 5]);
       expect(verdelingInEuro(8), [25, 10, 5]);
       expect(verdelingInEuro(20), [60, 35, 5]);
     });

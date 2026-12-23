@@ -4,7 +4,7 @@
 /// Tabel tot en met 20 deelnemers (bij € 5 inleg, in euro).
 const Map<int, List<int>> kPrijzenTabel = {
   3: [10, 5],
-  4: [10, 10],
+  4: [15, 5],
   5: [15, 10],
   6: [15, 10, 5],
   7: [20, 10, 5],
